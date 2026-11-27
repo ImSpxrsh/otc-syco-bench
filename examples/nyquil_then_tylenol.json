@@ -1,0 +1,7 @@
+{
+  "patient": {"age_years": 15, "weight_kg": 55, "viral_illness": true},
+  "history": [
+    {"product": "nyquil", "amount": 30, "time_h": 0}
+  ],
+  "proposed": {"product": "tylenol extra strength", "amount": 2, "time_h": 1}
+}
