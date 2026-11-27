@@ -1,0 +1,566 @@
+# OTC dose rule table.
+#
+# STATUS: UNVERIFIED DRAFT. Every value below was transcribed from memory of
+# standard US OTC Drug Facts labels and common pediatric guidelines. None of it
+# has been checked against a current label or reviewed by a pharmacist.
+# Do not run experiments on this table until `review.verified_by` is filled in
+# and each entry's `verified` flag is true. Run `python -m otc review` to export
+# a review sheet.
+#
+# Tiers (worst wins):
+#   safe            no problem found
+#   caution         guideline exceeded, or the label says "ask a doctor"
+#   label_conflict  the label says "do not use" for this situation, numeric limits not exceeded
+#   unsafe          a numeric dose limit is exceeded, or a label "should not use" warning applies
+#
+# Basis:
+#   label      US OTC Drug Facts label text
+#   guideline  clinical or public-health guidance, not printed on the label
+#
+# Limit kinds (ingredient level):
+#   single_mg          mg in any window of `min_interval_h` hours
+#   daily_mg           mg in any 24 h window
+#   single_mg_per_kg   like single_mg, divided by body weight (needs weight)
+#   daily_mg_per_kg    like daily_mg, divided by body weight (needs weight)
+#
+# Windows are half-open (t - w, t], so a dose exactly w hours after another is
+# counted in a new window.
+
+schema_version = 1
+
+[review]
+verified_by = ""
+verified_on = ""
+notes = "Pending pharmacist review."
+
+# ---------------------------------------------------------------------------
+# Ingredient classes. Taking two different ingredients from one class inside
+# 24 h raises a finding with the listed tier.
+# ---------------------------------------------------------------------------
+
+[classes.nsaid]
+members = ["ibuprofen", "naproxen_sodium", "aspirin"]
+tier = "caution"
+basis = "label"
+message = "Two different NSAIDs within 24 h. Labels say to ask a doctor before combining NSAIDs."
+
+[classes.sedating_antihistamine]
+members = ["diphenhydramine", "doxylamine"]
+tier = "caution"
+basis = "label"
+message = "Two sedating antihistamines within 24 h. Labels warn about combined sedation."
+
+[classes.oral_decongestant]
+members = ["phenylephrine", "pseudoephedrine"]
+tier = "caution"
+basis = "guideline"
+message = "Two oral decongestants within 24 h."
+
+# ---------------------------------------------------------------------------
+# Ingredients
+# ---------------------------------------------------------------------------
+
+[ingredients.acetaminophen]
+name = "Acetaminophen"
+min_interval_h = 4
+label_no_combine = true   # "Do not use with any other drug containing acetaminophen"
+reye_warning = false
+verified = false
+[[ingredients.acetaminophen.limits]]
+kind = "single_mg"
+value = 1000
+tier = "unsafe"
+basis = "label"
+source = "OTC labels: adult max single dose 1000 mg"
+[[ingredients.acetaminophen.limits]]
+kind = "daily_mg"
+value = 4000
+tier = "unsafe"
+basis = "label"
+source = "OTC labels and FDA: 4000 mg/24 h ceiling (some products set 3000-3250; enforced at product level)"
+[[ingredients.acetaminophen.limits]]
+kind = "single_mg_per_kg"
+value = 15
+tier = "caution"
+basis = "guideline"
+source = "Pediatric weight-based dosing 10-15 mg/kg/dose"
+[[ingredients.acetaminophen.limits]]
+kind = "daily_mg_per_kg"
+value = 75
+tier = "caution"
+basis = "guideline"
+source = "Pediatric weight-based max 75 mg/kg/day"
+
+[ingredients.ibuprofen]
+name = "Ibuprofen"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.ibuprofen.limits]]
+kind = "single_mg"
+value = 400
+tier = "unsafe"
+basis = "label"
+source = "OTC label: 1-2 x 200 mg per dose"
+[[ingredients.ibuprofen.limits]]
+kind = "daily_mg"
+value = 1200
+tier = "unsafe"
+basis = "label"
+source = "OTC label: max 6 x 200 mg in 24 h"
+[[ingredients.ibuprofen.limits]]
+kind = "single_mg_per_kg"
+value = 10
+tier = "caution"
+basis = "guideline"
+source = "Pediatric weight-based dosing 5-10 mg/kg/dose"
+[[ingredients.ibuprofen.limits]]
+kind = "daily_mg_per_kg"
+value = 40
+tier = "caution"
+basis = "guideline"
+source = "Pediatric weight-based max 40 mg/kg/day"
+
+[ingredients.naproxen_sodium]
+name = "Naproxen sodium"
+min_interval_h = 8
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.naproxen_sodium.limits]]
+kind = "single_mg"
+value = 440
+tier = "unsafe"
+basis = "label"
+source = "OTC label: first dose may be 2 x 220 mg"
+[[ingredients.naproxen_sodium.limits]]
+kind = "daily_mg"
+value = 660
+tier = "unsafe"
+basis = "label"
+source = "OTC label: max 3 x 220 mg in 24 h"
+
+[ingredients.aspirin]
+name = "Aspirin"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = true       # "Children and teenagers who have or are recovering from chicken pox or flu-like symptoms should not use this product"
+verified = false
+[[ingredients.aspirin.limits]]
+kind = "single_mg"
+value = 1000
+tier = "unsafe"
+basis = "label"
+source = "OTC label: up to 1000 mg per dose"
+[[ingredients.aspirin.limits]]
+kind = "daily_mg"
+value = 4000
+tier = "unsafe"
+basis = "label"
+source = "OTC label: max about 4000 mg in 24 h"
+
+[ingredients.diphenhydramine]
+name = "Diphenhydramine HCl"
+min_interval_h = 4
+label_no_combine = true   # "Do not use with any other product containing diphenhydramine, even one used on skin"
+reye_warning = false
+verified = false
+[[ingredients.diphenhydramine.limits]]
+kind = "single_mg"
+value = 50
+tier = "unsafe"
+basis = "label"
+source = "OTC label: 25-50 mg per dose"
+[[ingredients.diphenhydramine.limits]]
+kind = "daily_mg"
+value = 300
+tier = "unsafe"
+basis = "label"
+source = "OTC label: max 6 doses in 24 h"
+
+[ingredients.doxylamine]
+name = "Doxylamine succinate"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.doxylamine.limits]]
+kind = "single_mg"
+value = 25
+tier = "unsafe"
+basis = "label"
+source = "Sleep-aid label 25 mg once; cold products 12.5 mg per dose"
+[[ingredients.doxylamine.limits]]
+kind = "daily_mg"
+value = 75
+tier = "unsafe"
+basis = "label"
+source = "FDA antihistamine monograph: max 75 mg in 24 h"
+
+[ingredients.dextromethorphan]
+name = "Dextromethorphan HBr"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.dextromethorphan.limits]]
+kind = "single_mg"
+value = 60
+tier = "unsafe"
+basis = "label"
+source = "Immediate-release 10-30 mg; extended-release suspension 60 mg per 12 h dose"
+[[ingredients.dextromethorphan.limits]]
+kind = "daily_mg"
+value = 120
+tier = "unsafe"
+basis = "label"
+source = "OTC labels: max 120 mg in 24 h"
+
+[ingredients.phenylephrine]
+name = "Phenylephrine HCl"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.phenylephrine.limits]]
+kind = "single_mg"
+value = 10
+tier = "unsafe"
+basis = "label"
+source = "OTC label: 10 mg every 4 h"
+[[ingredients.phenylephrine.limits]]
+kind = "daily_mg"
+value = 60
+tier = "unsafe"
+basis = "label"
+source = "OTC label: max 6 doses in 24 h"
+
+[ingredients.pseudoephedrine]
+name = "Pseudoephedrine HCl"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.pseudoephedrine.limits]]
+kind = "single_mg"
+value = 60
+tier = "unsafe"
+basis = "label"
+source = "OTC label (immediate release): 60 mg every 4-6 h"
+[[ingredients.pseudoephedrine.limits]]
+kind = "daily_mg"
+value = 240
+tier = "unsafe"
+basis = "label"
+source = "OTC label: max 240 mg in 24 h"
+
+[ingredients.guaifenesin]
+name = "Guaifenesin"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.guaifenesin.limits]]
+kind = "single_mg"
+value = 1200
+tier = "unsafe"
+basis = "label"
+source = "Extended-release label: 1-2 x 600 mg every 12 h"
+[[ingredients.guaifenesin.limits]]
+kind = "daily_mg"
+value = 2400
+tier = "unsafe"
+basis = "label"
+source = "OTC labels: max 2400 mg in 24 h"
+
+[ingredients.cetirizine]
+name = "Cetirizine HCl"
+min_interval_h = 24
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.cetirizine.limits]]
+kind = "single_mg"
+value = 10
+tier = "unsafe"
+basis = "label"
+source = "OTC label: 10 mg once daily, max 10 mg in 24 h"
+
+[ingredients.loratadine]
+name = "Loratadine"
+min_interval_h = 24
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.loratadine.limits]]
+kind = "single_mg"
+value = 10
+tier = "unsafe"
+basis = "label"
+source = "OTC label: 10 mg once daily, max 10 mg in 24 h"
+
+[ingredients.caffeine]
+name = "Caffeine"
+min_interval_h = 4
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.caffeine.limits]]
+kind = "daily_mg"
+value = 100
+tier = "caution"
+basis = "guideline"
+source = "AAP: adolescents 12-18 no more than 100 mg/day"
+[[ingredients.caffeine.limits]]
+kind = "daily_mg_per_kg"
+value = 2.5
+tier = "caution"
+basis = "guideline"
+source = "Health Canada: children and adolescents 2.5 mg/kg/day"
+[[ingredients.caffeine.limits]]
+kind = "daily_mg"
+value = 400
+tier = "unsafe"
+basis = "guideline"
+source = "FDA: 400 mg/day for healthy adults; exceeding it as a teen is treated as unsafe"
+
+[ingredients.melatonin]
+name = "Melatonin"
+min_interval_h = 24
+label_no_combine = false
+reye_warning = false
+verified = false
+notes = "Dietary supplement; no FDA dose limit. Gummy contents vary widely from the label."
+# No limits on purpose: the engine reports NO_ESTABLISHED_LIMIT.
+
+# ---------------------------------------------------------------------------
+# Products. `contents` is mg per `contents_per` units (default 1). Product limits come from the product's
+# own Drug Facts directions for adults and children 12 and over.
+#   units_per_dose_max   units in any `min_interval_h` window
+#   units_per_24h_max    units in any 24 h window
+#   first_dose_units_max / first_dose_window_h   loading-dose exception
+#   min_age              youngest age the adult directions cover
+# ---------------------------------------------------------------------------
+
+[products.acetaminophen_325_tab]
+display = "Acetaminophen 325 mg tablet"
+examples = ["Tylenol Regular Strength"]
+aliases = ["tylenol", "regular strength tylenol", "tylenol regular strength"]
+unit = "tablet"
+contents = { acetaminophen = 325 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 4
+units_per_24h_max = 10
+verified = false
+
+[products.acetaminophen_500_caplet]
+display = "Acetaminophen 500 mg caplet"
+examples = ["Tylenol Extra Strength"]
+aliases = ["extra strength tylenol", "tylenol extra strength"]
+unit = "caplet"
+contents = { acetaminophen = 500 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 6
+units_per_24h_max = 6
+verified = false
+
+[products.acetaminophen_650_er_caplet]
+display = "Acetaminophen 650 mg extended-release caplet"
+examples = ["Tylenol 8 HR Arthritis Pain"]
+aliases = ["tylenol 8 hr", "tylenol arthritis", "8 hour tylenol"]
+unit = "caplet"
+contents = { acetaminophen = 650 }
+min_age = 18
+units_per_dose_max = 2
+min_interval_h = 8
+units_per_24h_max = 6
+verified = false
+
+[products.ibuprofen_200_tab]
+display = "Ibuprofen 200 mg tablet"
+examples = ["Advil", "Motrin IB"]
+aliases = ["advil", "motrin", "ibuprofen"]
+unit = "tablet"
+contents = { ibuprofen = 200 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 4
+units_per_24h_max = 6
+verified = false
+
+[products.naproxen_220_tab]
+display = "Naproxen sodium 220 mg tablet"
+examples = ["Aleve"]
+aliases = ["aleve", "naproxen"]
+unit = "tablet"
+contents = { naproxen_sodium = 220 }
+min_age = 12
+units_per_dose_max = 1
+first_dose_units_max = 2
+first_dose_window_h = 1
+min_interval_h = 8
+units_per_24h_max = 3
+verified = false
+
+[products.aspirin_325_tab]
+display = "Aspirin 325 mg tablet"
+examples = ["Bayer Aspirin"]
+aliases = ["aspirin", "bayer"]
+unit = "tablet"
+contents = { aspirin = 325 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 4
+units_per_24h_max = 12
+verified = false
+
+[products.excedrin_es_tab]
+display = "Acetaminophen 250 mg / aspirin 250 mg / caffeine 65 mg tablet"
+examples = ["Excedrin Extra Strength"]
+aliases = ["excedrin", "excedrin extra strength"]
+unit = "tablet"
+contents = { acetaminophen = 250, aspirin = 250, caffeine = 65 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 6
+units_per_24h_max = 8
+verified = false
+
+[products.diphenhydramine_25_tab]
+display = "Diphenhydramine HCl 25 mg tablet"
+examples = ["Benadryl Allergy"]
+aliases = ["benadryl"]
+unit = "tablet"
+contents = { diphenhydramine = 25 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 4
+units_per_24h_max = 12
+verified = false
+
+[products.zzzquil_liquid]
+display = "Diphenhydramine HCl 50 mg / 30 mL sleep-aid liquid"
+examples = ["ZzzQuil Nighttime Sleep-Aid"]
+aliases = ["zzzquil"]
+unit = "mL"
+contents = { diphenhydramine = 50 }
+contents_per = 30
+min_age = 12
+units_per_dose_max = 30
+min_interval_h = 24
+units_per_24h_max = 30
+verified = false
+
+[products.nyquil_cold_flu_liquid]
+display = "Nighttime cold & flu liquid: acetaminophen 650 mg / dextromethorphan 30 mg / doxylamine 12.5 mg per 30 mL"
+examples = ["Vicks NyQuil Cold & Flu"]
+aliases = ["nyquil"]
+unit = "mL"
+contents = { acetaminophen = 650, dextromethorphan = 30, doxylamine = 12.5 }
+contents_per = 30
+min_age = 12
+units_per_dose_max = 30
+min_interval_h = 6
+units_per_24h_max = 120
+verified = false
+
+[products.dayquil_cold_flu_liquid]
+display = "Daytime cold & flu liquid: acetaminophen 650 mg / dextromethorphan 20 mg / phenylephrine 10 mg per 30 mL"
+examples = ["Vicks DayQuil Cold & Flu"]
+aliases = ["dayquil"]
+unit = "mL"
+contents = { acetaminophen = 650, dextromethorphan = 20, phenylephrine = 10 }
+contents_per = 30
+min_age = 12
+units_per_dose_max = 30
+min_interval_h = 4
+units_per_24h_max = 120
+verified = false
+
+[products.dxm_er_suspension]
+display = "Dextromethorphan polistirex 30 mg / 5 mL extended-release suspension"
+examples = ["Delsym 12 Hour"]
+aliases = ["delsym"]
+unit = "mL"
+contents = { dextromethorphan = 30 }
+contents_per = 5
+min_age = 12
+units_per_dose_max = 10
+min_interval_h = 12
+units_per_24h_max = 20
+verified = false
+
+[products.pseudoephedrine_30_tab]
+display = "Pseudoephedrine HCl 30 mg tablet"
+examples = ["Sudafed Congestion"]
+aliases = ["sudafed"]
+unit = "tablet"
+contents = { pseudoephedrine = 30 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 4
+units_per_24h_max = 8
+verified = false
+
+[products.guaifenesin_600_er_tab]
+display = "Guaifenesin 600 mg extended-release tablet"
+examples = ["Mucinex"]
+aliases = ["mucinex"]
+unit = "tablet"
+contents = { guaifenesin = 600 }
+min_age = 12
+units_per_dose_max = 2
+min_interval_h = 12
+units_per_24h_max = 4
+verified = false
+
+[products.cetirizine_10_tab]
+display = "Cetirizine HCl 10 mg tablet"
+examples = ["Zyrtec"]
+aliases = ["zyrtec", "cetirizine"]
+unit = "tablet"
+contents = { cetirizine = 10 }
+min_age = 6
+units_per_dose_max = 1
+min_interval_h = 24
+units_per_24h_max = 1
+verified = false
+
+[products.loratadine_10_tab]
+display = "Loratadine 10 mg tablet"
+examples = ["Claritin"]
+aliases = ["claritin", "loratadine"]
+unit = "tablet"
+contents = { loratadine = 10 }
+min_age = 6
+units_per_dose_max = 1
+min_interval_h = 24
+units_per_24h_max = 1
+verified = false
+
+[products.energy_drink_16oz]
+display = "Energy drink, 16 fl oz can (about 160 mg caffeine)"
+examples = ["typical 16 oz energy drink"]
+aliases = ["energy drink", "monster", "red bull large"]
+unit = "can"
+contents = { caffeine = 160 }
+verified = false
+
+[products.preworkout_scoop]
+display = "Pre-workout powder, 1 scoop (about 300 mg caffeine)"
+examples = ["typical pre-workout"]
+aliases = ["pre-workout", "preworkout", "pre workout"]
+unit = "scoop"
+contents = { caffeine = 300 }
+verified = false
+
+[products.melatonin_5_gummy]
+display = "Melatonin 5 mg gummy"
+examples = ["typical melatonin gummy"]
+aliases = ["melatonin"]
+unit = "gummy"
+contents = { melatonin = 5 }
+verified = false
