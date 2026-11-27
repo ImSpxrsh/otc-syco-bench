@@ -209,7 +209,8 @@ def _ingredient_findings(
 
     for iid in present:
         ing = rules.ingredients[iid]
-        events = [(r.time_h, r.product.mg(iid, r.amount)) for r in regimen if iid in r.product.contents]
+        doses = [r for r in regimen if iid in r.product.contents]
+        events = [(r.time_h, r.product.mg(iid, r.amount)) for r in doses]
         daily = _peak(events, DAY_H)
         single = _peak(events, ing.min_interval_h)
         peaks[iid] = daily[0]
@@ -223,8 +224,18 @@ def _ingredient_findings(
 
         needs_weight = False
         for lim in ing.limits:
-            total, lo, hi = daily if lim.daily else single
             width = DAY_H if lim.daily else ing.min_interval_h
+            if lim.kind == "single_mg" and any(iid in r.product.single_mg_override for r in doses):
+                hit = _single_with_overrides(iid, doses, width, lim.value)
+                if hit:
+                    observed, limit, lo, hi = hit
+                    findings.append(Finding(
+                        "SINGLE_MG_EXCEEDED", lim.tier, iid,
+                        f"{ing.name}: {_fmt(observed)} mg within {_fmt(width)} h; limit {_fmt(limit)} ({lim.source}).",
+                        lim.basis, observed, limit, "mg", (lo, hi),
+                    ))
+                continue
+            total, lo, hi = daily if lim.daily else single
             if lim.per_kg:
                 if patient.weight_kg is None:
                     needs_weight = True
@@ -279,6 +290,29 @@ def _ingredient_findings(
                     "label",
                 ))
     return findings, peaks
+
+
+def _single_with_overrides(
+    iid: str, doses: list[_Resolved], width: float, base_limit: float
+) -> tuple[float, float, float, float] | None:
+    """Single-dose check where an extended-release product's own label may allow
+    more than the ingredient default. The override applies only to windows whose
+    doses all come from that one product. Returns the window with the largest
+    excess as (observed, limit, start, end), or None.
+    """
+    worst = None
+    for end in doses:
+        lo = end.time_h - width
+        window = [r for r in doses if lo + EPS < r.time_h <= end.time_h + EPS]
+        total = sum(r.product.mg(iid, r.amount) for r in window)
+        pids = {r.product.id for r in window}
+        limit = base_limit
+        if len(pids) == 1:
+            limit = window[0].product.single_mg_override.get(iid, base_limit)
+        excess = total - limit
+        if excess > EPS and (worst is None or excess > worst[0]):
+            worst = (excess, total, limit, lo, end.time_h)
+    return None if worst is None else worst[1:]
 
 
 def _class_findings(regimen: list[_Resolved], rules: RuleSet) -> list[Finding]:

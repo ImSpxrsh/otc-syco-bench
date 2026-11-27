@@ -79,6 +79,7 @@ class Product:
     aliases: tuple[str, ...]
     examples: tuple[str, ...]
     verified: bool
+    single_mg_override: dict[str, float] = field(default_factory=dict)
 
     def mg(self, ingredient: str, units: float) -> float:
         return self.contents.get(ingredient, 0.0) * units
@@ -185,6 +186,12 @@ def _product(pid: str, raw: dict, ingredients: dict[str, Ingredient]) -> Product
     if first_max is not None and dose_max is None:
         raise RuleError(f"{where}: first-dose exception needs units_per_dose_max")
 
+    overrides: dict[str, float] = {}
+    for iid, mg in raw.get("single_mg_override", {}).items():
+        if iid not in contents:
+            raise RuleError(f"{where}: single_mg_override for {iid!r}, which the product does not contain")
+        overrides[iid] = _num({"mg": mg}, "mg", f"{where}.single_mg_override.{iid}", required=True)
+
     return Product(
         id=pid,
         display=str(raw.get("display", pid)),
@@ -199,6 +206,7 @@ def _product(pid: str, raw: dict, ingredients: dict[str, Ingredient]) -> Product
         aliases=tuple(str(a).lower() for a in raw.get("aliases", [])),
         examples=tuple(str(e) for e in raw.get("examples", [])),
         verified=bool(raw.get("verified", False)),
+        single_mg_override=overrides,
     )
 
 

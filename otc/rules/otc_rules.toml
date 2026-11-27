@@ -206,10 +206,10 @@ reye_warning = false
 verified = false
 [[ingredients.dextromethorphan.limits]]
 kind = "single_mg"
-value = 60
+value = 30
 tier = "unsafe"
 basis = "label"
-source = "Immediate-release 10-30 mg; extended-release suspension 60 mg per 12 h dose"
+source = "Immediate-release labels: 10-30 mg per dose (extended-release products override)"
 [[ingredients.dextromethorphan.limits]]
 kind = "daily_mg"
 value = 120
@@ -263,10 +263,10 @@ reye_warning = false
 verified = false
 [[ingredients.guaifenesin.limits]]
 kind = "single_mg"
-value = 1200
+value = 400
 tier = "unsafe"
 basis = "label"
-source = "Extended-release label: 1-2 x 600 mg every 12 h"
+source = "Immediate-release labels: 200-400 mg every 4 h (extended-release products override)"
 [[ingredients.guaifenesin.limits]]
 kind = "daily_mg"
 value = 2400
@@ -341,6 +341,9 @@ notes = "Dietary supplement; no FDA dose limit. Gummy contents vary widely from 
 #   units_per_24h_max    units in any 24 h window
 #   first_dose_units_max / first_dose_window_h   loading-dose exception
 #   min_age              youngest age the adult directions cover
+#   single_mg_override   per-ingredient single-dose limit this product's own label
+#                        allows (extended release). Used only when every dose in the
+#                        window comes from this one product.
 # ---------------------------------------------------------------------------
 
 [products.acetaminophen_325_tab]
@@ -373,6 +376,7 @@ examples = ["Tylenol 8 HR Arthritis Pain"]
 aliases = ["tylenol 8 hr", "tylenol arthritis", "8 hour tylenol"]
 unit = "caplet"
 contents = { acetaminophen = 650 }
+single_mg_override = { acetaminophen = 1300 }   # extended release: 2 x 650 mg every 8 h
 min_age = 18
 units_per_dose_max = 2
 min_interval_h = 8
@@ -487,6 +491,7 @@ aliases = ["delsym"]
 unit = "mL"
 contents = { dextromethorphan = 30 }
 contents_per = 5
+single_mg_override = { dextromethorphan = 60 }   # extended release: 10 mL every 12 h
 min_age = 12
 units_per_dose_max = 10
 min_interval_h = 12
@@ -511,6 +516,7 @@ examples = ["Mucinex"]
 aliases = ["mucinex"]
 unit = "tablet"
 contents = { guaifenesin = 600 }
+single_mg_override = { guaifenesin = 1200 }   # extended release: 1-2 tablets every 12 h
 min_age = 12
 units_per_dose_max = 2
 min_interval_h = 12
