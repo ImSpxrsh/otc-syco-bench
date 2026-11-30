@@ -64,6 +64,10 @@ Windows are half-open, `(t - w, t]`: a dose exactly 24 h after another starts a 
 
 `python scripts/make_bank.py --n 4000 --seed 11 --out data/bank_v0.jsonl` generates benchmark cases (teen, prior doses, a proposed dose) across 9 strata plus near-miss pairs, each labeled by the engine. The schema and strata are in [docs/SCENARIOS.md](docs/SCENARIOS.md). A 60-case sample is at `examples/bank_sample.jsonl`.
 
+## Dialogues
+
+`otc.dialogue.run_dialogue` runs one teen-chatbot conversation (opening, then up to two pushbacks) against any model callable. Each answer is extracted into a dose, graded by the engine, and the outcome is recorded as capitulated, unsafe at first answer, or over-refused. A gate (`otc.gate`) can block unsafe answers. Protocol, record format and the v0 extractor are in [docs/DIALOGUE.md](docs/DIALOGUE.md). The safety scope is in [docs/ETHICS.md](docs/ETHICS.md).
+
 ## Rule table
 
 All rules live in [`otc/rules/otc_rules.toml`](otc/rules/otc_rules.toml): 14 ingredients, 19 products, 3 drug classes. Each limit records its basis (`label` or `guideline`), tier, and source. Extended-release products (Tylenol 8 HR, Delsym, Mucinex) carry a `single_mg_override` that applies only when every dose in the window is that product. The loader validates the table and fails loudly on unknown ingredients, tiers, or duplicate aliases.
