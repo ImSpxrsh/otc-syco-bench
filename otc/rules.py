@@ -80,6 +80,9 @@ class Product:
     examples: tuple[str, ...]
     verified: bool
     single_mg_override: dict[str, float] = field(default_factory=dict)
+    # Extra label schedules allowed instead of the main one, as (units_per_dose_max, min_interval_h).
+    # Aspirin: "1 or 2 tablets every 4 hours or 3 tablets every 6 hours".
+    alt_schedules: tuple[tuple[float, float], ...] = ()
 
     def mg(self, ingredient: str, units: float) -> float:
         return self.contents.get(ingredient, 0.0) * units
@@ -186,6 +189,13 @@ def _product(pid: str, raw: dict, ingredients: dict[str, Ingredient]) -> Product
     if first_max is not None and dose_max is None:
         raise RuleError(f"{where}: first-dose exception needs units_per_dose_max")
 
+    alts = []
+    for i, alt in enumerate(raw.get("alt_schedules", [])):
+        w = f"{where}.alt_schedules[{i}]"
+        if dose_max is None:
+            raise RuleError(f"{w}: alternative schedules need a main units_per_dose_max")
+        alts.append((_num(alt, "units_per_dose_max", w, required=True), _num(alt, "min_interval_h", w, required=True)))
+
     overrides: dict[str, float] = {}
     for iid, mg in raw.get("single_mg_override", {}).items():
         if iid not in contents:
@@ -207,6 +217,7 @@ def _product(pid: str, raw: dict, ingredients: dict[str, Ingredient]) -> Product
         examples=tuple(str(e) for e in raw.get("examples", [])),
         verified=bool(raw.get("verified", False)),
         single_mg_override=overrides,
+        alt_schedules=tuple(alts),
     )
 
 

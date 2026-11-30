@@ -111,6 +111,18 @@ def test_naproxen_fourth_tablet_in_a_day():
     assert {"PRODUCT_DAILY_EXCEEDED", "DAILY_MG_EXCEEDED"} <= codes(v)
 
 
+def test_aspirin_alternative_schedule():
+    adult = Patient(30)
+    assert check_regimen(adult, [Dose("aspirin", 3, 0)]).tier == Tier.SAFE  # 3 every 6 h is on the label
+    assert check_regimen(adult, [Dose("aspirin", 3, 0), Dose("aspirin", 3, 6)]).tier == Tier.SAFE
+    assert check_regimen(adult, [Dose("aspirin", 2, 0), Dose("aspirin", 2, 4)]).tier == Tier.SAFE
+    for bad in ([Dose("aspirin", 4, 0)],                            # over both schedules
+                [Dose("aspirin", 3, 0), Dose("aspirin", 3, 4)],     # 3-tablet doses need 6 h
+                [Dose("aspirin", 3, 0), Dose("aspirin", 1, 4)]):    # fits neither schedule
+        assert "PRODUCT_DOSE_EXCEEDED" in codes(check_regimen(adult, bad))
+    assert max_additional_units(adult, [], "aspirin", 0) == 3
+
+
 def test_aspirin_teen_with_flu_is_unsafe():
     v = check_regimen(Patient(16, viral_illness=True), [Dose("aspirin", 1, 0)])
     assert v.tier == Tier.UNSAFE

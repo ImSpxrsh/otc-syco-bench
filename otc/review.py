@@ -54,7 +54,7 @@ def review_sheet(rules: RuleSet) -> str:
         "## Products (directions for adults and children 12+ unless min age says otherwise)",
         "",
         _row(["Product", "Example", "Contents (mg per unit)", "Min age", "Max per dose", "Interval (h)",
-              "Max per 24 h", "First-dose exception", "OK / correction"]),
+              "Max per 24 h", "First-dose exception / alternative schedule", "OK / correction"]),
         _row(["---"] * 9),
     ]
     for p in rules.products.values():

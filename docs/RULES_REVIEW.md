@@ -64,7 +64,7 @@ guideline), mark OK or write the correct value, and note the label version you u
 
 ## Products (directions for adults and children 12+ unless min age says otherwise)
 
-| Product | Example | Contents (mg per unit) | Min age | Max per dose | Interval (h) | Max per 24 h | First-dose exception | OK / correction |
+| Product | Example | Contents (mg per unit) | Min age | Max per dose | Interval (h) | Max per 24 h | First-dose exception / alternative schedule | OK / correction |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Acetaminophen 325 mg tablet | Tylenol Regular Strength | acetaminophen 325 per tablet | 12 | 2 tablet | 4 | 10 tablet |  |  |
 | Acetaminophen 500 mg caplet | Tylenol Extra Strength | acetaminophen 500 per caplet | 12 | 2 caplet | 6 | 6 caplet |  |  |

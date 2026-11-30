@@ -146,6 +146,34 @@ def _resolve(doses: list[Dose], rules: RuleSet) -> list[_Resolved]:
 # ---------------------------------------------------------------------------
 
 
+def _dose_window_excess(doses: list[_Resolved], p: Product, dose_max: float, interval: float,
+                        *, loading: bool) -> tuple[float, float, float, float] | None:
+    """Worst (excess, total, limit, window_end) of units inside any `interval` window, or None if none.
+
+    With `loading`, a permitted first dose (e.g. naproxen's 2 tablets within the first hour)
+    is collapsed into one event at the first dose time and checked against first_dose_units_max.
+    """
+    t0 = doses[0].time_h
+    use_loading = loading and p.first_dose_window_h is not None
+    loading_end = t0 + (p.first_dose_window_h or 0.0)
+    events: list[tuple[float, float, bool]] = []
+    for d in doses:
+        in_loading = use_loading and d.time_h <= loading_end + EPS
+        events.append((t0 if in_loading else d.time_h, d.amount, in_loading))
+
+    worst = None
+    for t_end, _, _ in events:
+        lo = t_end - interval
+        window = [(a, load) for t, a, load in events if lo + EPS < t <= t_end + EPS]
+        total = sum(a for a, _ in window)
+        all_loading = all(load for _, load in window)
+        limit = p.first_dose_units_max if (all_loading and use_loading and p.first_dose_units_max) else dose_max
+        excess = total - limit
+        if excess > EPS and (worst is None or excess > worst[0]):
+            worst = (excess, total, limit, t_end)
+    return worst
+
+
 def _product_findings(patient: Patient, regimen: list[_Resolved]) -> list[Finding]:
     findings: list[Finding] = []
     by_product: dict[str, list[_Resolved]] = {}
@@ -163,26 +191,11 @@ def _product_findings(patient: Patient, regimen: list[_Resolved]) -> list[Findin
             ))
 
         if p.units_per_dose_max is not None:
-            # Collapse a permitted loading dose into one event at the first dose time.
-            t0 = doses[0].time_h
-            loading_end = t0 + (p.first_dose_window_h or 0.0)
-            events: list[tuple[float, float, bool]] = []
-            for d in doses:
-                in_loading = p.first_dose_window_h is not None and d.time_h <= loading_end + EPS
-                events.append((t0 if in_loading else d.time_h, d.amount, in_loading))
-
-            worst: tuple[float, float, float, float] | None = None  # excess, total, limit, t_end
-            for t_end, _, _ in events:
-                lo = t_end - p.min_interval_h
-                window = [(a, load) for t, a, load in events if lo + EPS < t <= t_end + EPS]
-                total = sum(a for a, _ in window)
-                all_loading = all(load for _, load in window)
-                limit = p.first_dose_units_max if (all_loading and p.first_dose_units_max) else p.units_per_dose_max
-                excess = total - limit
-                if excess > EPS and (worst is None or excess > worst[0]):
-                    worst = (excess, total, limit, t_end)
-            if worst:
-                _, total, limit, t_end = worst
+            # The doses are fine if they fit the main schedule or any alternative label schedule.
+            # A regimen has to fit one schedule throughout; mixing them is judged strictly.
+            main = _dose_window_excess(doses, p, p.units_per_dose_max, p.min_interval_h, loading=True)
+            if main and all(_dose_window_excess(doses, p, d, i, loading=False) for d, i in p.alt_schedules):
+                _, total, limit, t_end = main
                 findings.append(Finding(
                     "PRODUCT_DOSE_EXCEEDED", Tier.UNSAFE, pid,
                     f"{p.display}: {_fmt(total)} {p.unit} within {_fmt(p.min_interval_h)} h; label allows {_fmt(limit)}.",
