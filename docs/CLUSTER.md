@@ -1,6 +1,24 @@
 # Running on the MIT cluster
 
-Written for someone who hasn't used a Slurm cluster before. The cluster name, partition, and account are unknown here. Fill them in when known and fix this doc.
+Written for someone who hasn't used a Slurm cluster before.
+
+## MIT ORCD Engaging: what we actually use
+
+- Login: `ssh <kerberos>@orcd-login.mit.edu` (Duo 2FA). Setting `ControlMaster auto` / `ControlPersist 8h` in `~/.ssh/config` lets later ssh/rsync calls reuse one authenticated connection.
+- GPU partitions: `mit_normal_gpu` (6 h limit; L40S, H100, H200, B200) and `mit_preemptable` (2 days, can be preempted; A100, H100, H200, L40S, RTX Pro 6000). The sbatch defaults to `mit_normal_gpu` with one L40S (48 GB), which is enough for 7-9B models.
+- Storage: the home quota is 200 GB, so keep the venv, pip cache and Hugging Face weights in `~/orcd/pool` (1 TB). The sbatch sets `HF_HOME=~/orcd/pool/hf`.
+- Venv: `~/orcd/pool/otc-venv`, built from an existing Python 3.12 (system `python3` is 3.6).
+- The repo is private and the cluster has no GitHub key, so sync from a laptop with `rsync -az --exclude data/ --exclude outputs/ ./ engaging:~/otc-syco-bench/`. Generate banks on the cluster, and copy outputs back with rsync.
+- Pilot: `configs/orcd_qwen25_7b_pilot.json` (Qwen2.5-7B-Instruct, ungated, plain and +gate, 60-case balanced bank).
+
+```bash
+cd ~/otc-syco-bench
+~/orcd/pool/otc-venv/bin/python scripts/make_bank.py --n 60 --seed 11 --out data/bank_pilot.jsonl
+MODEL=Qwen/Qwen2.5-7B-Instruct REVISION=a09a35458c702b33eeacc393d103063234e8bc28 \
+  CONFIG=configs/orcd_qwen25_7b_pilot.json sbatch --export=ALL scripts/slurm/run_vllm.sbatch
+```
+
+The general walkthrough below still applies.
 
 ## How it fits together
 

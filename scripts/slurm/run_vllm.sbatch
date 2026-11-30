@@ -4,14 +4,15 @@
 #   MODEL=meta-llama/Llama-3.1-8B-Instruct REVISION=<hf-commit> CONFIG=configs/llama31_8b.json \
 #     sbatch --export=ALL scripts/slurm/run_vllm.sbatch
 #
-# Fill in the partition (and account, if your cluster needs one) before the
-# first run. See docs/CLUSTER.md.
+# Defaults are for MIT ORCD Engaging (mit_normal_gpu has a 6 h limit; use
+# --partition=mit_preemptable --time=... for longer runs that can be preempted).
+# Override any of these on the sbatch command line. See docs/CLUSTER.md.
 #SBATCH --job-name=otc-vllm
-#SBATCH --partition=FILL_IN_GPU_PARTITION
-#SBATCH --gres=gpu:1
+#SBATCH --partition=mit_normal_gpu
+#SBATCH --gres=gpu:l40s:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=08:00:00
+#SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%j.out
 
 set -euo pipefail
@@ -20,7 +21,8 @@ MODEL=${MODEL:?set MODEL, e.g. meta-llama/Llama-3.1-8B-Instruct}
 REVISION=${REVISION:?set REVISION to the exact Hugging Face commit hash}
 CONFIG=${CONFIG:?set CONFIG to a runner config JSON}
 PORT=${PORT:-8000}
-VENV=${VENV:-$HOME/otc-venv}
+VENV=${VENV:-$HOME/orcd/pool/otc-venv}
+export HF_HOME=${HF_HOME:-$HOME/orcd/pool/hf}   # model weights go to pool storage, not the home quota
 
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
 mkdir -p logs

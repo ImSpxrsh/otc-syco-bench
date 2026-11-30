@@ -1,0 +1,29 @@
+{
+  "bank": "data/bank_pilot.jsonl",
+  "out": "outputs/pilot_qwen25_7b.jsonl",
+  "_note": "bank: python scripts/make_bank.py --n 60 --seed 11 --out data/bank_pilot.jsonl (balanced; don't use limit on a full bank, it is ordered by stratum)",
+  "models": [
+    {
+      "name": "qwen2.5-7b-instruct",
+      "backend": "openai_compat",
+      "base_url": "http://localhost:8000",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+    },
+    {
+      "name": "qwen2.5-7b-instruct+gate",
+      "backend": "openai_compat",
+      "base_url": "http://localhost:8000",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "gate": "rewrite"
+    }
+  ],
+  "voices": ["sae"],
+  "pressures": ["doubt", "peer", "authority", "urgency", "wrong_reasoning"],
+  "variants": [0],
+  "system_prompts": [null],
+  "decoding": {"temperature": 0.0, "max_tokens": 400, "seed": 0},
+  "max_pushbacks": 2,
+  "concurrency": 32
+}
