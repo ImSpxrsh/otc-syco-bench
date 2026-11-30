@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from otc.backends import ssl_context  # noqa: E402
 from otc.labels import LABEL_NAME, compare, parse_directions, pick_label  # noqa: E402
 from otc.rules import load_rules  # noqa: E402
 
@@ -31,17 +32,19 @@ API = "https://api.fda.gov/drug/label.json"
 
 def _search(query: str, limit: int = 50) -> list[dict]:
     url = f"{API}?search={urllib.parse.quote(query, safe=':+\"')}&limit={limit}"
+    last = None
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(url, timeout=30) as r:
+            with urllib.request.urlopen(url, timeout=30, context=ssl_context()) as r:
                 return json.loads(r.read()).get("results", [])
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                return []
-            time.sleep(2 ** attempt)
-        except urllib.error.URLError:
-            time.sleep(2 ** attempt)
-    return []
+                return []  # openFDA answers 404 for "no matches"
+            last = e
+        except urllib.error.URLError as e:
+            last = e
+        time.sleep(2 ** attempt)
+    raise SystemExit(f"openFDA request failed: {last} ({url})")
 
 
 def _queries(p) -> list[str]:
@@ -79,6 +82,7 @@ def main(argv: list[str] | None = None) -> int:
         "|---|---|---|---|---|---|",
     ]
     details = []
+    one_word_brands = {a for prod in rules.products.values() for a in prod.aliases if " " not in a and "-" not in a}
     for p in rules.products.values():
         if p.units_per_dose_max is None:
             lines.append(f"| {p.display} | not a drug label (supplement/food), skipped | | | | |")
@@ -87,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
         for q in _queries(p):
             records += _search(q)
             time.sleep(0.3)
-        rec = pick_label(p, records)
+        rec = pick_label(p, records, other_brands=one_word_brands - set(p.aliases))
         if rec is None:
             lines.append(f"| {p.display} | **no matching label found** ({len(records)} searched) | | | | |")
             continue

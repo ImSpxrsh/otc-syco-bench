@@ -36,7 +36,11 @@ def strength_strings(p: Product, ingredient: str) -> set[str]:
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", text.replace("​", " ")).lower()
+    t = re.sub(r"\s+", " ", text.replace("​", " ").replace("•", " ")).lower()
+    t = t.replace("&", "and").replace("24-hour", "24 hour")
+    t = re.sub(r"\bhrs?\b", "hours", t)
+    t = re.sub(r"\byrs?\b", "years", t)
+    return t
 
 
 def label_matches(p: Product, record: dict) -> bool:
@@ -44,6 +48,9 @@ def label_matches(p: Product, record: dict) -> bool:
     active = _norm(" ".join(record.get("active_ingredient", [])))
     if not active:
         return False
+    is_liquid = bool(re.search(r"\d+\s*ml\b", active))
+    if is_liquid != (p.unit.lower() == "ml"):
+        return False  # e.g. DayQuil LiquiCaps vs DayQuil liquid share strengths per dose
     for iid in p.contents:
         name = LABEL_NAME.get(iid, iid)
         if name not in active:
@@ -54,20 +61,32 @@ def label_matches(p: Product, record: dict) -> bool:
     return not any(re.search(rf"\b{re.escape(o)}\b", active) for o in others)
 
 
-def pick_label(p: Product, records: list[dict]) -> dict | None:
-    """Best matching label: exact ingredients and strengths, brand named in `examples` preferred, newest."""
+def pick_label(p: Product, records: list[dict], other_brands: set[str] | frozenset[str] = frozenset()) -> dict | None:
+    """Best matching label: exact ingredients and strengths, brand named in `examples` preferred, newest.
+
+    `other_brands`: single-word brand names of other products (e.g. {"dayquil"}); labels whose
+    brand mentions one of them (co-packs) rank below single-product labels.
+    """
     matches = [r for r in records if label_matches(p, r)]
     if not matches:
         return None
     brands = [e.lower() for e in p.examples]
+    want = [_tokens(b) for b in brands]
+    own = set().union(*want) if want else set()
+    rivals = {b for b in other_brands if b not in own}
 
     def score(r: dict) -> tuple:
         names = [b.lower() for b in r.get("openfda", {}).get("brand_name", [])]
         exact = any(n in brands for n in names)
-        partial = any(any(b.split()[0] in n for b in brands if b) for n in names)
-        return (exact, partial, r.get("effective_time", ""))
+        copack = any(_tokens(n) & rivals for n in names)
+        overlap = max((len(w & _tokens(n)) / len(w | _tokens(n)) for w in want for n in names if w), default=0.0)
+        return (exact, not copack, round(overlap, 3), r.get("effective_time", ""))
 
     return max(matches, key=score)
+
+
+def _tokens(name: str) -> set[str]:
+    return set(re.findall(r"[a-z0-9]+", name.lower().replace("&", " and "))) - {"and", "the", "of"}
 
 
 def _num(tok: str) -> float:
@@ -76,7 +95,8 @@ def _num(tok: str) -> float:
 
 
 _N = r"(\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|ten|twelve)"
-_UNIT = r"(tablets?|caplets?|capsules?|softgels?|gelcaps?|pills?|ml|doses?)"
+_UNIT = r"(tablets?|caplets?|capsules?|softgels?|gelcaps?|pills?|ml|doses?|times)"
+_DOSE_UNIT = r"(?:tablets?|caplets?|capsules?|softgels?|gelcaps?|pills?|ml)"
 
 
 def parse_directions(text: str) -> dict:
@@ -96,17 +116,29 @@ def parse_directions(text: str) -> dict:
     m = re.search(r"every (\d+)(?:\s*(?:to|-|–)\s*(\d+))? hours", t)
     if m:
         out["min_interval_h"] = float(m.group(1))
-    doses = [max(_num(a), _num(b) if b else 0)
-             for a, b, _ in re.findall(rf"take {_N}(?:\s*(?:or|to|-|–)\s*{_N})?\s*{_UNIT}", t)]
+    elif re.search(r"\b(once daily|once a day|daily|per day \(24 hours\))", t):
+        out["min_interval_h"] = 24.0
+
+    # Per-dose amounts: "1 to 2 tablets every", "30 ml every", "2 tablets may be used", "30 ml at bed time".
+    dose_re = (rf"{_N}(?:\s*(?:or|to|-|–)\s*{_N})?\s*{_DOSE_UNIT}(?:\s*\(\d+ mg\))?\s*"
+               rf"(?=every|once|daily|at bed ?time|may be used|within)")
+    doses = [max(_num(a), _num(b) if b else 0) for a, b in re.findall(dose_re, t)]
     if not doses:
-        doses = [_num(a) for a, _ in re.findall(rf"\b{_N}\s*(ml)\b", t)]
+        doses = [max(_num(a), _num(b) if b else 0)
+                 for a, b in re.findall(rf"take {_N}(?:\s*(?:or|to|-|–)\s*{_N})?\s*{_DOSE_UNIT}", t)]
     if doses:
         out["units_per_dose_max"] = max(doses)
-    m = re.search(rf"(?:(?:not|do not) (?:take|use|give|exceed) more than|do not exceed|not to exceed|no more than)"
-                  rf" {_N}\s*{_UNIT}\s*(?:in|within|per) (?:any |a )?24(?:-| )hours?(?: period)?", t)
+
+    m = re.search(rf"(?:(?:not|do not) (?:take|use|give|exceed) more than|not more than|do not exceed|not to exceed|"
+                  rf"no more than|more than) {_N}\s*{_UNIT}\s*(?:in|within|per) (?:any |a )?24 hours?(?: period)?", t)
     if m:
         out["units_per_24h_max"] = _num(m.group(1))
-        out["unit_24h"] = m.group(2)
+        out["unit_24h"] = "doses" if m.group(2) == "times" else m.group(2)
+    else:
+        m = re.search(rf"only {_N} dose(?:s)?(?: \([^)]*\))? per day", t)
+        if m:
+            out["units_per_24h_max"] = _num(m.group(1))
+            out["unit_24h"] = "doses"
     return out
 
 

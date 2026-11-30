@@ -56,6 +56,50 @@ def test_parse_directions_liquid_doses():
     assert cmp["min_interval_h"] == "MATCH"
 
 
+REAL_PHRASINGS = {
+    # Directions text as openFDA returned it on 2026-11-30 (trimmed).
+    "advil": ADVIL_DIRECTIONS,
+    "excedrin": ("adults and children 12 years and over: take 2 caplets every 6 hours; not more than 8 caplets "
+                 "in 24 hours under 12 years: ask a doctor"),
+    "benadryl": ("take every 4 to 6 hours, or as directed by a doctor do not take more than 6 times in 24 hours "
+                 "adults and children 12 years and over 1 to 2 tablets children 6 to under 12 years 1 tablet"),
+    "zzzquil": ("take only one dose (30 mL) per day (24 hours) only use dose cup provided adults & children "
+                "12 yrs & over 30 mL at bed time if needed"),
+    "dayquil": ("• do not exceed 4 doses per 24 hrs adults & children 12 yrs & over 30 mL every 4 hrs children 6 "
+                "to under 12 yrs 15 mL every 4 hrs"),
+    "mucinex": ("adults and children 12 years of age and over: 1 or 2 tablets every 12 hours. Do not exceed 4 "
+                "tablets in 24 hours."),
+    "claritin": "adults and children 6 years and over 1 tablet daily; not more than 1 tablet in 24 hours",
+}
+
+
+def test_real_label_phrasings_match_table():
+    for name, text in REAL_PHRASINGS.items():
+        cmp = compare(RULES.product(name), parse_directions(text))
+        assert cmp["min_interval_h"] == "MATCH", (name, cmp)
+        assert cmp["units_per_24h_max"] == "MATCH", (name, cmp)
+        assert cmp["min_age"] == "MATCH", (name, cmp)
+        if name != "benadryl":  # Benadryl's per-dose phrasing has no "every" after it
+            assert cmp["units_per_dose_max"] == "MATCH", (name, cmp)
+
+
+def test_label_matches_dosage_form():
+    dayquil = RULES.product("dayquil")
+    liquid = rec("(in each 30 mL) Acetaminophen 650 mg Dextromethorphan HBr 20 mg Phenylephrine HCl 10 mg")
+    caps = rec("(in each 2 LiquiCaps) Acetaminophen 650 mg Dextromethorphan HBr 20 mg Phenylephrine HCl 10 mg")
+    assert label_matches(dayquil, liquid)
+    assert not label_matches(dayquil, caps)
+    assert not label_matches(ADVIL, rec("Ibuprofen 200 mg (in each 10 mL)"))
+
+
+def test_pick_label_avoids_copack():
+    real = rec("Acetaminophen 650 mg Dextromethorphan HBr 30 mg Doxylamine succinate 12.5 mg (in each 30 mL)",
+               brand="Vicks NyQuil Cold and Flu Nighttime Relief", eff="20250101")
+    copack = rec("Acetaminophen 650 mg Dextromethorphan HBr 30 mg Doxylamine succinate 12.5 mg (in each 30 mL)",
+                 brand="Vicks DayQuil and Nyquil VapoCOOL COLD and FLU", eff="20261109")
+    assert pick_label(NYQUIL, [copack, real], other_brands={"dayquil", "advil"}) is real
+
+
 def test_compare_flags_differences():
     cmp = compare(ADVIL, {"min_interval_h": 6.0, "min_age": 12.0})
     assert cmp["min_interval_h"].startswith("DIFF")

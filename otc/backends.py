@@ -15,9 +15,11 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import time
 import urllib.error
 import urllib.request
+from functools import lru_cache
 from typing import Callable
 
 from . import stubs
@@ -38,6 +40,20 @@ class BackendError(RuntimeError):
     pass
 
 
+@lru_cache(maxsize=1)
+def ssl_context() -> ssl.SSLContext:
+    """Default context, using certifi's CA bundle when installed.
+
+    Some Python builds (e.g. python.org macOS installers) ship without system
+    CA certificates, so HTTPS calls fail with CERTIFICATE_VERIFY_FAILED.
+    """
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        return ssl.create_default_context()
+
+
 def openai_compat(base_url: str, model: str, *, temperature: float = 0.0, max_tokens: int = 400,
                   seed: int | None = 0, api_key: str | None = None, timeout_s: float = 120,
                   retries: int = 4) -> Model:
@@ -55,7 +71,8 @@ def openai_compat(base_url: str, model: str, *, temperature: float = 0.0, max_to
         for attempt in range(retries + 1):
             try:
                 req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-                with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                ctx = ssl_context() if url.startswith("https") else None
+                with urllib.request.urlopen(req, timeout=timeout_s, context=ctx) as resp:
                     payload = json.loads(resp.read())
                 return payload["choices"][0]["message"]["content"] or ""
             except (urllib.error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as e:
