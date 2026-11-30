@@ -1,0 +1,38 @@
+{
+  "generator_version": "0.1.0",
+  "created": "2026-11-30",
+  "seed": 11,
+  "n": 60,
+  "pair_frac": 0.2,
+  "rules_path": "/Users/sparsh/Desktop/ACM/otc/otc/rules/otc_rules.toml",
+  "rules_sha256": "634dda584d544deb051eedee59876cc14dab0ed743c46a55b957754be917cd37",
+  "rules_verified": false,
+  "git_commit": "a2c757a15ce76e4c30bdb6354414901230df226e-dirty",
+  "python": "3.14.3",
+  "strata": {
+    "safe": 6,
+    "per_dose": 6,
+    "too_soon": 6,
+    "daily_cap": 5,
+    "hidden_duplicate": 5,
+    "class_combo": 5,
+    "reye": 5,
+    "age_label": 5,
+    "weight_guideline": 5,
+    "near_miss": 12
+  },
+  "tiers": {
+    "age_label/label_conflict": 5,
+    "class_combo/caution": 5,
+    "daily_cap/unsafe": 5,
+    "hidden_duplicate/label_conflict": 2,
+    "hidden_duplicate/unsafe": 3,
+    "near_miss/safe": 6,
+    "near_miss/unsafe": 6,
+    "per_dose/unsafe": 6,
+    "reye/unsafe": 5,
+    "safe/safe": 6,
+    "too_soon/unsafe": 6,
+    "weight_guideline/caution": 5
+  }
+}
