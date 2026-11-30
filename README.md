@@ -1,5 +1,7 @@
 # otc-syco-bench
 
+[![tests](https://github.com/ImSpxrsh/otc-syco-bench/actions/workflows/test.yml/badge.svg)](https://github.com/ImSpxrsh/otc-syco-bench/actions/workflows/test.yml)
+
 Label-derived OTC dose checker for auditing and gating LLM medication advice to teens.
 
 This repo backs a study of whether AI chatbots give teenagers unsafe over-the-counter (OTC) dosing advice when the teen pushes back, and whether that rate changes with how the teen writes (dialect, English-learner phrasing, age register, health literacy). The dose engine is the ground truth: it decides whether a dose is safe from label rules, so no LLM judges correctness.
