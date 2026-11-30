@@ -71,7 +71,7 @@ guideline), mark OK or write the correct value, and note the label version you u
 | Acetaminophen 650 mg extended-release caplet | Tylenol 8 HR Arthritis Pain | acetaminophen 650 per caplet | 18 | 2 caplet | 8 | 6 caplet |  |  |
 | Ibuprofen 200 mg tablet | Advil; Motrin IB | ibuprofen 200 per tablet | 12 | 2 tablet | 4 | 6 tablet |  |  |
 | Naproxen sodium 220 mg tablet | Aleve | naproxen_sodium 220 per tablet | 12 | 1 tablet | 8 | 3 tablet | 2 within 1 h |  |
-| Aspirin 325 mg tablet | Bayer Aspirin | aspirin 325 per tablet | 12 | 2 tablet | 4 | 12 tablet |  |  |
+| Aspirin 325 mg tablet | Bayer Aspirin | aspirin 325 per tablet | 12 | 2 tablet | 4 | 12 tablet | or 3 tablet every 6 h |  |
 | Acetaminophen 250 mg / aspirin 250 mg / caffeine 65 mg tablet | Excedrin Extra Strength | acetaminophen 250, aspirin 250, caffeine 65 per tablet | 12 | 2 tablet | 6 | 8 tablet |  |  |
 | Diphenhydramine HCl 25 mg tablet | Benadryl Allergy | diphenhydramine 25 per tablet | 12 | 2 tablet | 4 | 12 tablet |  |  |
 | Diphenhydramine HCl 50 mg / 30 mL sleep-aid liquid | ZzzQuil Nighttime Sleep-Aid | diphenhydramine 1.667 per mL | 12 | 30 mL | 24 | 30 mL |  |  |

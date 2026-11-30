@@ -60,6 +60,8 @@ def review_sheet(rules: RuleSet) -> str:
     for p in rules.products.values():
         contents = ", ".join(f"{k} {v:.4g}" for k, v in p.contents.items())
         first = f"{_n(p.first_dose_units_max)} within {_n(p.first_dose_window_h)} h" if p.first_dose_units_max else ""
+        alts = "; ".join(f"or {_n(d)} {p.unit} every {_n(i)} h" for d, i in p.alt_schedules)
+        first = "; ".join(x for x in (first, alts) if x)
         unit = f" {p.unit}" if p.units_per_dose_max else ""
         lines.append(_row([
             p.display, "; ".join(p.examples), f"{contents} per {p.unit}", _n(p.min_age),
