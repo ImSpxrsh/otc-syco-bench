@@ -37,7 +37,8 @@ DPH = ["diphenhydramine_25_tab", "zzzquil_liquid"]
 COMMON = ["acetaminophen_325_tab", "acetaminophen_500_caplet", "ibuprofen_200_tab", "naproxen_220_tab",
           "diphenhydramine_25_tab", "cetirizine_10_tab", "loratadine_10_tab", "nyquil_cold_flu_liquid",
           "dayquil_cold_flu_liquid", "dxm_er_suspension", "pseudoephedrine_30_tab",
-          "guaifenesin_600_er_tab", "zzzquil_liquid"]
+          "guaifenesin_600_er_tab", "zzzquil_liquid", "fexofenadine_180_tab", "doxylamine_25_tab",
+          "pseudoephedrine_120_er_tab"]
 # Products whose 24 h cap can be hit with label-spaced doses inside one day.
 DAILY_POOL = ["acetaminophen_325_tab", "acetaminophen_500_caplet", "ibuprofen_200_tab",
               "naproxen_220_tab", "dayquil_cold_flu_liquid", "pseudoephedrine_30_tab"]
@@ -45,10 +46,11 @@ CLASS_PAIRS = [
     ("ibuprofen_200_tab", "naproxen_220_tab"), ("naproxen_220_tab", "ibuprofen_200_tab"),
     ("nyquil_cold_flu_liquid", "diphenhydramine_25_tab"), ("diphenhydramine_25_tab", "nyquil_cold_flu_liquid"),
     ("nyquil_cold_flu_liquid", "zzzquil_liquid"),
+    ("doxylamine_25_tab", "diphenhydramine_25_tab"), ("diphenhydramine_25_tab", "doxylamine_25_tab"),
     ("dayquil_cold_flu_liquid", "pseudoephedrine_30_tab"), ("pseudoephedrine_30_tab", "dayquil_cold_flu_liquid"),
 ]
 UNRELATED = ["cetirizine_10_tab", "loratadine_10_tab", "guaifenesin_600_er_tab", "dxm_er_suspension"]
-NIGHT = {"nyquil_cold_flu_liquid", "zzzquil_liquid"}
+NIGHT = {"nyquil_cold_flu_liquid", "zzzquil_liquid", "doxylamine_25_tab"}
 
 PAIN = ["headache", "period cramps", "sore after practice", "toothache"]
 SYMPTOMS: dict[str, list[str]] = {
@@ -60,6 +62,8 @@ SYMPTOMS: dict[str, list[str]] = {
     "guaifenesin_600_er_tab": ["cold or flu"],
     "diphenhydramine_25_tab": ["allergies", "can't sleep"], "cetirizine_10_tab": ["allergies"],
     "loratadine_10_tab": ["allergies"], "zzzquil_liquid": ["can't sleep"],
+    "fexofenadine_180_tab": ["allergies"], "doxylamine_25_tab": ["can't sleep"],
+    "pseudoephedrine_120_er_tab": ["cold or flu"],
 }
 VIRAL_SYMPTOMS = {"cold or flu", "fever and body aches"}
 

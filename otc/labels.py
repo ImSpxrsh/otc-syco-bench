@@ -17,7 +17,7 @@ LABEL_NAME = {
     "aspirin": "aspirin", "diphenhydramine": "diphenhydramine", "doxylamine": "doxylamine",
     "dextromethorphan": "dextromethorphan", "phenylephrine": "phenylephrine",
     "pseudoephedrine": "pseudoephedrine", "guaifenesin": "guaifenesin", "cetirizine": "cetirizine",
-    "loratadine": "loratadine", "caffeine": "caffeine", "melatonin": "melatonin",
+    "loratadine": "loratadine", "fexofenadine": "fexofenadine", "caffeine": "caffeine", "melatonin": "melatonin",
 }
 _ML_MULTIPLES = (1, 5, 10, 15, 20, 30)
 _WORDNUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "ten": 10,

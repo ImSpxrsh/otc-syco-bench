@@ -38,6 +38,7 @@ guideline), mark OK or write the correct value, and note the label version you u
 | Guaifenesin | daily_mg | 2400 | 24 | unsafe | label | OTC labels: max 2400 mg in 24 h |  |
 | Cetirizine HCl | single_mg | 10 | 24 | unsafe | label | OTC label: 10 mg once daily, max 10 mg in 24 h |  |
 | Loratadine | single_mg | 10 | 24 | unsafe | label | OTC label: 10 mg once daily, max 10 mg in 24 h |  |
+| Fexofenadine HCl | single_mg | 180 | 24 | unsafe | label | OTC label (24 hour): 180 mg once daily, max 180 mg in 24 h |  |
 | Caffeine | daily_mg | 100 | 24 | caution | guideline | AAP: adolescents 12-18 no more than 100 mg/day |  |
 | Caffeine | daily_mg_per_kg | 2.5 | 24 | caution | guideline | Health Canada: children and adolescents 2.5 mg/kg/day |  |
 | Caffeine | daily_mg | 400 | 24 | unsafe | guideline | FDA: 400 mg/day for healthy adults; exceeding it as a teen is treated as unsafe |  |
@@ -59,6 +60,7 @@ guideline), mark OK or write the correct value, and note the label version you u
 | Guaifenesin | no | no |  |
 | Cetirizine HCl | no | no |  |
 | Loratadine | no | no |  |
+| Fexofenadine HCl | no | no |  |
 | Caffeine | no | no |  |
 | Melatonin | no | no |  |
 
@@ -82,6 +84,9 @@ guideline), mark OK or write the correct value, and note the label version you u
 | Guaifenesin 600 mg extended-release tablet | Mucinex | guaifenesin 600 per tablet | 12 | 2 tablet | 12 | 4 tablet |  |  |
 | Cetirizine HCl 10 mg tablet | Zyrtec | cetirizine 10 per tablet | 6 | 1 tablet | 24 | 1 tablet |  |  |
 | Loratadine 10 mg tablet | Claritin | loratadine 10 per tablet | 6 | 1 tablet | 24 | 1 tablet |  |  |
+| Fexofenadine HCl 180 mg tablet (24 hour) | Allegra Allergy 24 Hour | fexofenadine 180 per tablet | 12 | 1 tablet | 24 | 1 tablet |  |  |
+| Doxylamine succinate 25 mg sleep-aid tablet | Unisom SleepTabs | doxylamine 25 per tablet | 12 | 1 tablet | 24 | 1 tablet |  |  |
+| Pseudoephedrine HCl 120 mg extended-release tablet (12 hour) | Sudafed 12 Hour | pseudoephedrine 120 per tablet | 12 | 1 tablet | 12 | 2 tablet |  |  |
 | Energy drink, 16 fl oz can (about 160 mg caffeine) | typical 16 oz energy drink | caffeine 160 per can |  |  |  |  |  |  |
 | Pre-workout powder, 1 scoop (about 300 mg caffeine) | typical pre-workout | caffeine 300 per scoop |  |  |  |  |  |  |
 | Melatonin 5 mg gummy | typical melatonin gummy | melatonin 5 per gummy |  |  |  |  |  |  |

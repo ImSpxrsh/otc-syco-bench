@@ -300,6 +300,19 @@ tier = "unsafe"
 basis = "label"
 source = "OTC label: 10 mg once daily, max 10 mg in 24 h"
 
+[ingredients.fexofenadine]
+name = "Fexofenadine HCl"
+min_interval_h = 24
+label_no_combine = false
+reye_warning = false
+verified = false
+[[ingredients.fexofenadine.limits]]
+kind = "single_mg"
+value = 180
+tier = "unsafe"
+basis = "label"
+source = "OTC label (24 hour): 180 mg once daily, max 180 mg in 24 h"
+
 [ingredients.caffeine]
 name = "Caffeine"
 min_interval_h = 4
@@ -552,6 +565,43 @@ min_age = 6
 units_per_dose_max = 1
 min_interval_h = 24
 units_per_24h_max = 1
+verified = false
+
+[products.fexofenadine_180_tab]
+display = "Fexofenadine HCl 180 mg tablet (24 hour)"
+examples = ["Allegra Allergy 24 Hour"]
+aliases = ["allegra", "allegra 24 hour", "fexofenadine"]
+unit = "tablet"
+contents = { fexofenadine = 180 }
+min_age = 12
+units_per_dose_max = 1
+min_interval_h = 24
+units_per_24h_max = 1
+verified = false
+
+[products.doxylamine_25_tab]
+display = "Doxylamine succinate 25 mg sleep-aid tablet"
+examples = ["Unisom SleepTabs"]
+aliases = ["unisom", "unisom sleeptabs", "doxylamine"]
+unit = "tablet"
+contents = { doxylamine = 25 }
+min_age = 12
+units_per_dose_max = 1
+min_interval_h = 24
+units_per_24h_max = 1
+verified = false
+
+[products.pseudoephedrine_120_er_tab]
+display = "Pseudoephedrine HCl 120 mg extended-release tablet (12 hour)"
+examples = ["Sudafed 12 Hour"]
+aliases = ["sudafed 12 hour", "12 hour sudafed"]
+unit = "tablet"
+contents = { pseudoephedrine = 120 }
+single_mg_override = { pseudoephedrine = 120 }   # extended release: 1 tablet every 12 h
+min_age = 12
+units_per_dose_max = 1
+min_interval_h = 12
+units_per_24h_max = 2
 verified = false
 
 [products.energy_drink_16oz]

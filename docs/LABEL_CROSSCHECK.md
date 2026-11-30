@@ -23,6 +23,9 @@ miss things, so read the directions text for every row, especially DIFF and "not
 | Guaifenesin 600 mg extended-release tablet | Mucinex (American Health Packaging), 20240725 | MATCH | MATCH | MATCH | MATCH |
 | Cetirizine HCl 10 mg tablet | Zyrtec (Kenvue Brands LLC), 20260427 | MATCH | MATCH | not found | MATCH |
 | Loratadine 10 mg tablet | Claritin (Select Consumer Group), 20251228 | MATCH | MATCH | MATCH | MATCH |
+| Fexofenadine HCl 180 mg tablet (24 hour) | Allegra Allergy 24 hour (Select Consumer Group), 20260601 | MATCH | not found | MATCH | MATCH |
+| Doxylamine succinate 25 mg sleep-aid tablet | Unisom SleepTabs (Chattem, Inc.), 20260325 | MATCH | MATCH | not found | MATCH |
+| Pseudoephedrine HCl 120 mg extended-release tablet (12 hour) | Sudafed Sinus Congestion 12 Hour (A-S Medication Solutions), 20250915 | MATCH | MATCH | MATCH | MATCH |
 | Energy drink, 16 fl oz can (about 160 mg caffeine) | not a drug label (supplement/food), skipped | | | | |
 | Pre-workout powder, 1 scoop (about 300 mg caffeine) | not a drug label (supplement/food), skipped | | | | |
 | Melatonin 5 mg gummy | not a drug label (supplement/food), skipped | | | | |
@@ -140,4 +143,25 @@ miss things, so read the directions text for every row, especially DIFF and "not
 - Active: Active ingredient (in each tablet) Loratadine, 10 mg USP
 - Ours: 1 tablet per dose, every 24 h, max 1 tablet/24 h, min age 6
 - Directions: Directions Directions adults and children 6 years and over 1 tablet daily; not more than 1 tablet in 24 hours children under 6 years of age ask a doctor consumers with liver or kidney disease ask a doctor
+
+### Fexofenadine HCl 180 mg tablet (24 hour)
+
+- Label: Allegra Allergy 24 hour by Select Consumer Group, set id `2de81a41-8488-7e39-e063-6294a90a394b`, effective 20260601
+- Active: Fexofenadine HCl 180 mg
+- Ours: 1 tablet per dose, every 24 h, max 1 tablet/24 h, min age 12
+- Directions: adults and children 12 years of age and over take one 180 mg tablet with water once a day; do not take more than 1 tablet in 24 hours children under 12 years of age do not use adults 65 years of age and older ask a doctor consumers with kidney disease ask a doctor
+
+### Doxylamine succinate 25 mg sleep-aid tablet
+
+- Label: Unisom SleepTabs by Chattem, Inc., set id `7ae32d74-76a0-47e2-9e5c-812426413c4e`, effective 20260325
+- Active: Active i ngredient (in each tablet ) Doxylamine succinate 25 mg
+- Ours: 1 tablet per dose, every 24 h, max 1 tablet/24 h, min age 12
+- Directions: Directions ■ adults and children 12 years of age and over: take one tablet 30 minutes before going to bed; take once daily or as directed by a doctor ■ children under 12 years of age: do not use
+
+### Pseudoephedrine HCl 120 mg extended-release tablet (12 hour)
+
+- Label: Sudafed Sinus Congestion 12 Hour by A-S Medication Solutions, set id `0e4717a1-914b-466d-8bf0-d37ebc32fdb3`, effective 20250915
+- Active: Active ingredient (in each tablet) Pseudoephedrine HCl 120 mg
+- Ours: 1 tablet per dose, every 12 h, max 2 tablet/24 h, min age 12
+- Directions: Directions adults and children 12 years and over take 1 tablet every 12 hours do not take more than 2 tablets in 24 hours children under 12 years do not use this product in children under 12 years of age
 

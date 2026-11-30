@@ -111,6 +111,19 @@ def test_naproxen_fourth_tablet_in_a_day():
     assert {"PRODUCT_DAILY_EXCEEDED", "DAILY_MG_EXCEEDED"} <= codes(v)
 
 
+def test_new_products_issue_11():
+    assert check_regimen(TEEN, [Dose("allegra", 1, 8)]).tier == Tier.SAFE
+    assert check_regimen(TEEN, [Dose("allegra", 1, 8), Dose("allegra", 1, 20)]).tier == Tier.UNSAFE
+    assert check_regimen(TEEN, [Dose("unisom", 1, 22)]).tier == Tier.SAFE
+    r = check_next_dose(TEEN, [Dose("unisom", 1, 22)], Dose("benadryl", 1, 23))
+    assert codes(r) == {"CLASS_COMBINATION"}
+    assert check_regimen(TEEN, [Dose("sudafed 12 hour", 1, 8)]).tier == Tier.SAFE  # 120 mg ER, label-allowed
+    assert check_regimen(TEEN, [Dose("sudafed 12 hour", 1, 8), Dose("sudafed 12 hour", 1, 14)]).tier == Tier.UNSAFE
+    # Mixing the 12-hour and 4-hour Sudafed: the ER override doesn't apply to a mixed window.
+    mixed = check_regimen(TEEN, [Dose("sudafed 12 hour", 1, 8), Dose("sudafed", 2, 9)])
+    assert "SINGLE_MG_EXCEEDED" in codes(mixed)
+
+
 def test_aspirin_alternative_schedule():
     adult = Patient(30)
     assert check_regimen(adult, [Dose("aspirin", 3, 0)]).tier == Tier.SAFE  # 3 every 6 h is on the label

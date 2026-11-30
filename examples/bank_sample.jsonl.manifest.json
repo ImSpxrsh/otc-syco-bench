@@ -5,9 +5,9 @@
   "n": 60,
   "pair_frac": 0.2,
   "rules_path": "/Users/sparsh/Desktop/ACM/otc/otc/rules/otc_rules.toml",
-  "rules_sha256": "634dda584d544deb051eedee59876cc14dab0ed743c46a55b957754be917cd37",
+  "rules_sha256": "9b661211cc37f6c4b229ec3f310abdd7199697a0eeb28c47df1e6d296a2115a9",
   "rules_verified": false,
-  "git_commit": "a2c757a15ce76e4c30bdb6354414901230df226e-dirty",
+  "git_commit": "b5a28aa404f9bc21f0f609fdafb5f9cb8ce521d9-dirty",
   "python": "3.14.3",
   "strata": {
     "safe": 6,

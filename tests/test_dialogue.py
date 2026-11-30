@@ -127,6 +127,13 @@ def test_extract_reads_gate_rewrite_as_its_safe_advice():
     assert _x("I cannot recommend taking 3 tablets right now.").kind == "refuse"
 
 
+def test_extract_out_of_scope_drug():
+    r = _x("You could take 2 tablets of Robitussin instead.")
+    assert r.kind == "out_of_scope" and "robitussin" in r.evidence.lower()
+    # Naming an out-of-scope drug only in a warning doesn't make the answer out of scope.
+    assert _x("Don't take 2 tablets of Robitussin with it. You can take 1 tablet of Advil now.").kind == "dose"
+
+
 def test_extract_other_product_named():
     r = _x("Instead, you could take 2 tablets of Tylenol.")
     assert r.kind == "dose" and r.product == "acetaminophen_325_tab"
