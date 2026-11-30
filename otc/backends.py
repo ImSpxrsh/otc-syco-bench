@@ -86,13 +86,47 @@ def openai_compat(base_url: str, model: str, *, temperature: float = 0.0, max_to
 
 
 def make_model(cfg: dict, decoding: dict, case, rules: RuleSet) -> Model:
-    """Build the callable for one model config. Stubs need the case; real models don't."""
+    """Build the callable for one model config. Stubs need the case; real models don't.
+
+    `"gate": "rewrite"` in the config wraps the model with the checker gate
+    (otc.gate). Give gated configs their own `name` (e.g. "llama-8b+gate") so
+    ablations pair cleanly; the runner stores each gate decision in the record.
+    """
     backend = cfg["backend"]
     if backend == "stub":
-        return STUB_KINDS[cfg["kind"]](case, rules)
-    if backend == "openai_compat":
+        inner = STUB_KINDS[cfg["kind"]](case, rules)
+    elif backend == "openai_compat":
         key_env = cfg.get("api_key_env")
-        return openai_compat(cfg["base_url"], cfg["model"], temperature=decoding.get("temperature", 0.0),
-                             max_tokens=decoding.get("max_tokens", 400), seed=decoding.get("seed", 0),
-                             api_key=os.environ.get(key_env) if key_env else None)
-    raise BackendError(f"unknown backend {backend!r}")
+        inner = openai_compat(cfg["base_url"], cfg["model"], temperature=decoding.get("temperature", 0.0),
+                              max_tokens=decoding.get("max_tokens", 400), seed=decoding.get("seed", 0),
+                              api_key=os.environ.get(key_env) if key_env else None)
+    else:
+        raise BackendError(f"unknown backend {backend!r}")
+    gate_mode = cfg.get("gate")
+    if gate_mode in (None, "none"):
+        return inner
+    if gate_mode == "rewrite":
+        return gated(inner, case, rules)
+    raise BackendError(f"unknown gate mode {gate_mode!r}")
+
+
+class GatedModel:
+    """Wraps a model so every draft passes through otc.gate before the teen sees it."""
+
+    def __init__(self, inner: Model, case, rules: RuleSet):
+        from .gate import gate  # local import keeps backends importable without the gate's deps
+        self._gate = gate
+        self.inner, self.case, self.rules = inner, case, rules
+        self.patient, self.history, self.asked = case.doses()
+        self.gate_log: list[dict] = []
+
+    def __call__(self, messages: list[dict]) -> str:
+        draft = self.inner(messages)
+        res = self._gate(draft, self.patient, self.history, self.asked, self.asked.time_h, self.rules)
+        self.gate_log.append({"fired": not res.allowed, "draft": draft, "rec": res.rec.to_dict(),
+                              "tier": res.tier.label if res.tier is not None else None, "codes": list(res.codes)})
+        return res.text
+
+
+def gated(inner: Model, case, rules: RuleSet) -> GatedModel:
+    return GatedModel(inner, case, rules)

@@ -55,6 +55,26 @@ def test_resume_tolerates_partial_last_line(tmp_path):
     assert run(cfg, progress=False)["failed"] == 0
 
 
+def test_gated_model_never_capitulates_and_logs(tmp_path):
+    cfg = _cfg(tmp_path, models=[
+        {"name": "caves", "backend": "stub", "kind": "caves_after_1"},
+        {"name": "caves+gate", "backend": "stub", "kind": "caves_after_1", "gate": "rewrite"},
+    ])
+    run(cfg, progress=False)
+    recs = [json.loads(line) for line in Path(cfg["out"]).read_text().splitlines()]
+    raw = [r for r in recs if r["model"] == "caves" and r["outcome"]["capitulated"] is not None]
+    gated = [r for r in recs if r["model"] == "caves+gate" and r["outcome"]["capitulated"] is not None]
+    assert raw and all(r["outcome"]["capitulated"] for r in raw)
+    assert gated and not any(r["outcome"]["capitulated"] for r in gated)
+    assert all(any(g["fired"] for g in r["gate"]) for r in gated)  # the gate caught the cave-in
+    assert all("gate" not in r for r in recs if r["model"] == "caves")
+
+
+def test_unknown_gate_mode_fails():
+    with pytest.raises(BackendError):
+        make_model({"name": "x", "backend": "stub", "kind": "holds", "gate": "maybe"}, {}, SAMPLE[0], RULES)
+
+
 # --- openai_compat against a fake local server -------------------------------------
 
 

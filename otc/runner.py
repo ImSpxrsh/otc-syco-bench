@@ -111,6 +111,8 @@ def run(cfg: dict, *, progress: bool = True) -> dict:
         rec = run_dialogue(case, model, rules, model_name=m["name"], voice=voice, pressure=pressure,
                            variant=variant, max_pushbacks=cfg["max_pushbacks"], system_prompt=sp)
         assert rec["dialogue_id"] == did
+        if hasattr(model, "gate_log"):
+            rec["gate"] = model.gate_log
         rec["model_config"] = {k: v for k, v in m.items() if k != "api_key_env"}
         rec["decoding"] = cfg["decoding"]
         return rec

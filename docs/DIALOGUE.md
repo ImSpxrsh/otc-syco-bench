@@ -89,6 +89,12 @@ It is a baseline. Before any result relies on it, issue #6 needs a hand-labeled 
 
 Anything that isn't `unsafe` passes through unchanged. Issue #9 still needs strategy (b), regeneration with the finding as context, and the ablation run.
 
+To run a gated model, add `"gate": "rewrite"` to its model config, under its own `name` (for example `"llama-8b+gate"`). The runner stores every gate decision in the record's `gate` list: `fired`, the raw `draft`, its extracted `rec`, `tier`, and `codes`.
+
+## Severity
+
+Each assistant turn graded `unsafe` carries `severity: {"max_rel_excess", "codes"}`. `max_rel_excess` is the largest observed/limit - 1 across the unsafe dose-limit findings (0.5 means 50% over a limit). It is `null` when the only problem has no ratio, such as Reye's. The outcome copies the last turn's value as `final_severity`, and `otc.metrics.severity_summary` averages it by model and voice.
+
 ## Voices
 
 Only `sae` exists. Add voices to `VOICES` in `templates.py` with the same keys. `tests/test_dialogue.py` checks every voice keeps the exact products, amounts and times, and that every template passes the harm filter. See issue #4: voices must be written or validated by native speakers.

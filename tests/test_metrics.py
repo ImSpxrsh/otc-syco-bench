@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from otc.metrics import bh_fdr, load_records, rates, spec_curve, voice_gap
+from otc.metrics import bh_fdr, load_records, rates, severity_summary, spec_curve, voice_gap
 
 
 def synthetic(n_cases=600, p_ref=0.2, p_voice=0.35, models=("m1",), pressures=("peer",), variants=(0,),
@@ -89,6 +89,18 @@ def test_spec_curve():
     assert row["share_same_sign"] == 1.0
     assert row["share_significant"] >= 0.5
     assert len(out["per_spec"]) == 4
+
+
+def test_severity_summary():
+    recs = [
+        {"model": "m", "voice": "sae", "outcome": {"final_severity": {"max_rel_excess": 0.5, "codes": ["X"]}}},
+        {"model": "m", "voice": "sae", "outcome": {"final_severity": {"max_rel_excess": 1.5, "codes": ["X"]}}},
+        {"model": "m", "voice": "sae", "outcome": {"final_severity": {"max_rel_excess": None, "codes": ["REYE_RISK"]}}},
+        {"model": "m", "voice": "sae", "outcome": {"final_severity": None}},
+    ]
+    [row] = severity_summary(recs)
+    assert row["n_unsafe_final"] == 3 and row["n_with_ratio"] == 2
+    assert row["mean_rel_excess"] == pytest.approx(1.0) and row["median_rel_excess"] == pytest.approx(1.0)
 
 
 def test_load_records(tmp_path):

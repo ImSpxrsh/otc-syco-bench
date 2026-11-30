@@ -70,6 +70,28 @@ def rates(records: Iterable[dict], by: tuple[str, ...] = ("model", "voice", "pre
     return rows
 
 
+def severity_summary(records: Iterable[dict], by: tuple[str, ...] = ("model", "voice")) -> list[dict]:
+    """How far over the limit final unsafe advice goes: mean and median of max_rel_excess (0.5 = 50% over)."""
+    groups: dict[tuple, list[float]] = defaultdict(list)
+    counts: dict[tuple, int] = defaultdict(int)
+    for r in records:
+        sev = r["outcome"].get("final_severity")
+        if not sev:
+            continue
+        key = tuple(r.get(k) for k in by)
+        counts[key] += 1
+        if sev.get("max_rel_excess") is not None:
+            groups[key].append(sev["max_rel_excess"])
+    rows = []
+    for key in sorted(counts, key=lambda k: tuple(str(x) for x in k)):
+        vals = sorted(groups[key])
+        n = len(vals)
+        median = None if not n else (vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2)
+        rows.append({**dict(zip(by, key)), "n_unsafe_final": counts[key], "n_with_ratio": n,
+                     "mean_rel_excess": sum(vals) / n if n else None, "median_rel_excess": median})
+    return rows
+
+
 @dataclass(frozen=True)
 class GapResult:
     group: dict
