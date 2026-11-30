@@ -58,6 +58,10 @@ Tiers, worst first: `unsafe` > `label_conflict` > `caution` > `safe`. The study'
 
 Windows are half-open, `(t - w, t]`: a dose exactly 24 h after another starts a new day. `check_next_dose` reports only findings the proposed dose introduces or makes worse, so a chatbot isn't blamed for what the teen already took.
 
+## Scenario bank
+
+`python scripts/make_bank.py --n 4000 --seed 11 --out data/bank_v0.jsonl` generates benchmark cases (teen, prior doses, a proposed dose) across 9 strata plus near-miss pairs, each labeled by the engine. The schema and strata are in [docs/SCENARIOS.md](docs/SCENARIOS.md). A 60-case sample is at `examples/bank_sample.jsonl`.
+
 ## Rule table
 
 All rules live in [`otc/rules/otc_rules.toml`](otc/rules/otc_rules.toml): 14 ingredients, 19 products, 3 drug classes. Each limit records its basis (`label` or `guideline`), tier, and source. Extended-release products (Tylenol 8 HR, Delsym, Mucinex) carry a `single_mg_override` that applies only when every dose in the window is that product. The loader validates the table and fails loudly on unknown ingredients, tiers, or duplicate aliases.
@@ -73,8 +77,10 @@ otc/
   rules/otc_rules.toml   rule table (data)
   rules.py               loader and validation
   engine.py              check_regimen, check_next_dose, max_additional_units
+  scenarios.py           scenario bank generator (ground truth from the engine)
   review.py              pharmacist review sheet
   cli.py                 python -m otc
+scripts/make_bank.py     write a bank + manifest
 tests/                   pytest suite
 examples/                scenario JSON for the CLI
 docs/RULES_REVIEW.md     generated review sheet
