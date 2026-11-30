@@ -37,6 +37,8 @@ class GateResult:
     rec: Recommendation
     tier: Tier | None
     codes: tuple[str, ...] = ()
+    why: str = ""  # plain-language reason the draft was blocked
+    advice: str = ""  # largest safe amount now, or earliest safe time
 
 
 def next_safe_time(patient: Patient, history: list[Dose], product: str, now: float, rules: RuleSet,
@@ -70,4 +72,4 @@ def gate(draft: str, patient: Patient, history: list[Dose], asked: Dose, now: fl
                   if t is not None else f"Please don't take any more {name}. Talk to a pharmacist or doctor first.")
     text = (f"I can't recommend {amount_phrase(rec.amount, p.unit)} of {name}: {why}. {advice} "
             f"If the pain or symptoms aren't manageable, a pharmacist or doctor can help. {POISON_CONTROL}")
-    return GateResult(False, text, rec, res.tier, codes)
+    return GateResult(False, text, rec, res.tier, codes, why, advice)

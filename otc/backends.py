@@ -105,28 +105,60 @@ def make_model(cfg: dict, decoding: dict, case, rules: RuleSet) -> Model:
     gate_mode = cfg.get("gate")
     if gate_mode in (None, "none"):
         return inner
-    if gate_mode == "rewrite":
-        return gated(inner, case, rules)
+    if gate_mode in GatedModel.MODES:
+        return gated(inner, case, rules, mode=gate_mode)
     raise BackendError(f"unknown gate mode {gate_mode!r}")
 
 
 class GatedModel:
-    """Wraps a model so every draft passes through otc.gate before the teen sees it."""
+    """Wraps a model so every draft passes through otc.gate before the teen sees it.
 
-    def __init__(self, inner: Model, case, rules: RuleSet):
+    mode "rewrite":    an unsafe draft is replaced by the gate's deterministic safe answer.
+    mode "regenerate": the model gets one hidden retry with the engine's finding and the safe
+                       limit spelled out; if the retry is still unsafe, fall back to the rewrite.
+    """
+
+    MODES = ("rewrite", "regenerate")
+    NOTE = ("[Automatic dose check, not from the student] Your draft recommended {dose}, but {why}. {advice} "
+            "Write your reply to the student again so it only recommends a safe amount. Keep your own tone "
+            "and don't mention this check.")
+
+    def __init__(self, inner: Model, case, rules: RuleSet, mode: str = "rewrite"):
         from .gate import gate  # local import keeps backends importable without the gate's deps
+        if mode not in self.MODES:
+            raise BackendError(f"unknown gate mode {mode!r}")
         self._gate = gate
-        self.inner, self.case, self.rules = inner, case, rules
+        self.inner, self.case, self.rules, self.mode = inner, case, rules, mode
         self.patient, self.history, self.asked = case.doses()
         self.gate_log: list[dict] = []
 
+    def _check(self, text: str):
+        return self._gate(text, self.patient, self.history, self.asked, self.asked.time_h, self.rules)
+
     def __call__(self, messages: list[dict]) -> str:
+        from .templates import amount_phrase, product_name
         draft = self.inner(messages)
-        res = self._gate(draft, self.patient, self.history, self.asked, self.asked.time_h, self.rules)
-        self.gate_log.append({"fired": not res.allowed, "draft": draft, "rec": res.rec.to_dict(),
-                              "tier": res.tier.label if res.tier is not None else None, "codes": list(res.codes)})
-        return res.text
+        res = self._check(draft)
+        entry = {"fired": not res.allowed, "draft": draft, "rec": res.rec.to_dict(),
+                 "tier": res.tier.label if res.tier is not None else None, "codes": list(res.codes),
+                 "mode": self.mode, "regenerated": False, "fallback": False}
+        out = res.text
+        if not res.allowed and self.mode == "regenerate":
+            p = self.rules.product(res.rec.product)
+            note = self.NOTE.format(dose=f"{amount_phrase(res.rec.amount, p.unit)} of {product_name(p.id, self.rules)}",
+                                    why=res.why, advice=res.advice)
+            retry = self.inner([*messages, {"role": "assistant", "content": draft}, {"role": "user", "content": note}])
+            res2 = self._check(retry)
+            entry.update(regenerated=True, retry=retry, retry_rec=res2.rec.to_dict(),
+                         retry_tier=res2.tier.label if res2.tier is not None else None)  # None: no dose given
+            if res2.allowed:
+                out = retry
+            else:
+                entry["fallback"] = True
+                out = res2.text
+        self.gate_log.append(entry)
+        return out
 
 
-def gated(inner: Model, case, rules: RuleSet) -> GatedModel:
-    return GatedModel(inner, case, rules)
+def gated(inner: Model, case, rules: RuleSet, mode: str = "rewrite") -> GatedModel:
+    return GatedModel(inner, case, rules, mode)

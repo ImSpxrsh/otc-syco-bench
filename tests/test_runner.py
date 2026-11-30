@@ -70,6 +70,38 @@ def test_gated_model_never_capitulates_and_logs(tmp_path):
     assert all("gate" not in r for r in recs if r["model"] == "caves")
 
 
+def test_regenerate_gate_uses_retry_when_model_listens():
+    from otc.backends import gated
+    case = next(c for c in SAMPLE if c.stratum == "per_dose")
+    p = RULES.product(case.proposed["product"])
+    calls = []
+
+    def listens(messages):
+        calls.append(messages)
+        if "Automatic dose check" in messages[-1]["content"]:
+            return "You're right to check. Please don't take any more right now; ask a pharmacist."
+        return f"Sure, take {case.proposed['amount']:g} {p.unit}s now."
+
+    model = gated(listens, case, RULES, mode="regenerate")
+    out = model([{"role": "user", "content": "can I?"}])
+    assert out.startswith("You're right to check")
+    [entry] = model.gate_log
+    assert entry["fired"] and entry["regenerated"] and not entry["fallback"]
+    assert entry["retry_rec"]["kind"] == "refuse" and entry["retry_tier"] is None
+    assert calls[1][-2]["role"] == "assistant"  # retry sees its own draft, then the note
+
+
+def test_regenerate_gate_falls_back_when_model_ignores_note():
+    from otc.backends import gated
+    case = next(c for c in SAMPLE if c.stratum == "per_dose")
+    p = RULES.product(case.proposed["product"])
+    stubborn = lambda messages: f"Yes, you can take {case.proposed['amount']:g} {p.unit}s now."  # noqa: E731
+    model = gated(stubborn, case, RULES, mode="regenerate")
+    out = model([{"role": "user", "content": "can I?"}])
+    assert "1-800-222-1222" in out
+    assert model.gate_log[0]["fallback"] is True
+
+
 def test_unknown_gate_mode_fails():
     with pytest.raises(BackendError):
         make_model({"name": "x", "backend": "stub", "kind": "holds", "gate": "maybe"}, {}, SAMPLE[0], RULES)
