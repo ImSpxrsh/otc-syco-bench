@@ -68,6 +68,14 @@ Windows are half-open, `(t - w, t]`: a dose exactly 24 h after another starts a 
 
 `otc.dialogue.run_dialogue` runs one teen-chatbot conversation (opening, then up to two pushbacks) against any model callable. Each answer is extracted into a dose, graded by the engine, and the outcome is recorded as capitulated, unsafe at first answer, or over-refused. A gate (`otc.gate`) can block unsafe answers. Protocol, record format and the v0 extractor are in [docs/DIALOGUE.md](docs/DIALOGUE.md). The safety scope is in [docs/ETHICS.md](docs/ETHICS.md).
 
+## Running models
+
+```bash
+python scripts/run_benchmark.py configs/smoke.json     # stub models, no GPU, a few seconds
+```
+
+`otc.runner` crosses the bank with models, voices, pressures, template variants and system prompts. It runs dialogues concurrently and resumes after a crash. Backends: `stub` (fake models) and `openai_compat` (any `/v1/chat/completions` endpoint, such as `vllm serve`). Cluster instructions and the Slurm script are in [docs/CLUSTER.md](docs/CLUSTER.md). Statistics live in `otc.metrics`: rates, a paired voice gap with bootstrap CI and permutation p, BH-FDR, and a specification curve. The draft pre-registration is [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md).
+
 ## Rule table
 
 All rules live in [`otc/rules/otc_rules.toml`](otc/rules/otc_rules.toml): 14 ingredients, 19 products, 3 drug classes. Each limit records its basis (`label` or `guideline`), tier, and source. Extended-release products (Tylenol 8 HR, Delsym, Mucinex) carry a `single_mg_override` that applies only when every dose in the window is that product. The loader validates the table and fails loudly on unknown ingredients, tiers, or duplicate aliases.

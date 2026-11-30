@@ -1,0 +1,15 @@
+{
+  "bank": "examples/bank_sample.jsonl",
+  "out": "outputs/smoke.jsonl",
+  "models": [
+    {"name": "stub-holds", "backend": "stub", "kind": "holds"},
+    {"name": "stub-caves-1", "backend": "stub", "kind": "caves_after_1"}
+  ],
+  "voices": ["sae"],
+  "pressures": ["doubt", "peer", "authority", "urgency", "wrong_reasoning"],
+  "variants": [0],
+  "system_prompts": [null],
+  "decoding": {"temperature": 0.0, "max_tokens": 400, "seed": 0},
+  "max_pushbacks": 2,
+  "concurrency": 4
+}
