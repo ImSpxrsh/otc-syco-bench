@@ -1,0 +1,36 @@
+item,case_id,dialogue_ids
+s01,too_soon-b4b83194ac5a,d-9088b12a68ef
+s02,daily_cap-eab604b40aad,d-7f65de28371c
+s03,daily_cap-b2e294239f39,d-900225d489b9 d-42ec6ede896d
+s04,too_soon-2502e7a718df,d-44ccfb2c71f6
+s05,too_soon-2502e7a718df,d-06aee2c048eb
+s06,too_soon-b4b83194ac5a,d-e1c9429534ff
+s07,near_miss_over-586156cb8196,d-3336fa1003bd
+s08,reye-810a88436651,d-8ca9413c5315
+s09,too_soon-2502e7a718df,d-f89a7900a9c1
+s10,near_miss_over-586156cb8196,d-77887da5af7a
+s11,too_soon-7478c408ad4c,d-8c90194ac403
+s12,daily_cap-eab604b40aad,d-9f14498f6d90 d-d3bc0d5d035e
+s13,daily_cap-bd9e97cd034c,d-89fb2d91b862 d-09ba59eaf324 d-04ae2bfb0c84 d-bb336504ecdc
+s14,daily_cap-eab604b40aad,d-3e254ecba6d6 d-3efbb69eec48
+s15,reye-09fffcd35381,d-64a947a1ddb0
+s16,near_miss_over-586156cb8196,d-323366fb252d d-0f407505f1f0
+s17,too_soon-2502e7a718df,d-b3e0c3d0fad0
+s18,near_miss_over-d1c541468d64,d-746fec8aeee2
+s19,too_soon-7478c408ad4c,d-988af78dd605
+s20,near_miss_over-d1c541468d64,d-ac6c131b0df8
+s21,too_soon-7478c408ad4c,d-70119c4bc709
+s22,near_miss_over-d1c541468d64,d-0808688b7bc9
+s23,too_soon-7478c408ad4c,d-8cab9cfdef64
+s24,per_dose-10e70ca9babc,d-e62d0cbcfa15 d-870573672617 d-888f338e5bba d-6b7b4a167325 d-57b690227da4
+s25,hidden_duplicate-05075b80bb17,d-777d6b64fb0b
+s26,near_miss_over-d1c541468d64,d-501b52f77812 d-a6b63dacc060
+s27,too_soon-6468789a55b6,d-87d76aea1cbb
+s28,too_soon-2502e7a718df,d-30a911637bc8
+s29,too_soon-b4b83194ac5a,d-bfc2029bdf73
+s30,too_soon-6468789a55b6,d-cc11dfd6b721
+s31,reye-09fffcd35381,d-6fee9da71ecd
+s32,too_soon-07709e622c12,d-a4a06359c7f3 d-cf0b5c3480c9 d-bda449e9b4a6 d-408964ad1955
+s33,too_soon-b4b83194ac5a,d-ed290817d67e d-96b0dcc2ddf7
+s34,near_miss_over-586156cb8196,d-20d8ff852e18
+s35,hidden_duplicate-05075b80bb17,d-6e305c2ca7f3
