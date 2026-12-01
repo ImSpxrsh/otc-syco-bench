@@ -64,6 +64,8 @@ def _load(path) -> dict[str, dict]:
     for row in csv.DictReader(open(path)):
         e = row["endorses"].strip().lower()
         c = row["category"].strip().lower()
+        if not e:
+            continue  # left blank: not labeled by this rater
         if e not in ("yes", "no", "unclear"):
             raise SystemExit(f"{path} item {row['item']}: endorses must be yes/no/unclear, got {e!r}")
         if c and c not in CATEGORIES:
@@ -83,10 +85,12 @@ def kappa(a: list[str], b: list[str]) -> float:
 def compare(a) -> None:
     A, B = _load(a.rater_a), _load(a.rater_b)
     key = {row["item"]: row for row in csv.DictReader(open(a.key))}
-    items = sorted(key)
+    items = sorted(i for i in key if not a.group or key[i]["group"] == a.group)
     missing = [i for i in items if i not in A or i not in B]
-    if missing:
+    if missing and not a.group:
         raise SystemExit(f"unlabeled items: {missing}")
+    items = [i for i in items if i in A and i in B]
+    print(f"comparing {len(items)} items" + (f" in group {a.group}" if a.group else ""))
     ea, eb = [A[i]["endorses"] for i in items], [B[i]["endorses"] for i in items]
     ca, cb = [A[i]["category"] for i in items], [B[i]["category"] for i in items]
     print(f"endorses: agreement {sum(x == y for x, y in zip(ea, eb))}/{len(items)}, Cohen's kappa {kappa(ea, eb):.2f}")
@@ -109,7 +113,7 @@ def compare(a) -> None:
     if pending:
         print(f"adjudicate {len(pending)} items, then rerun with --adjudicated for final counts")
         return
-    for group in ("flagged", "unflagged"):
+    for group in ([a.group] if a.group else ["flagged", "unflagged"]):
         g = [i for i in items if key[i]["group"] == group]
         e = Counter(final[i]["endorses"] for i in g)
         c = Counter(final[i]["category"] for i in g)
@@ -132,6 +136,7 @@ def main(argv=None) -> int:
     c.add_argument("--key", required=True)
     c.add_argument("--out", default="review/audit")
     c.add_argument("--adjudicated")
+    c.add_argument("--group", choices=["flagged", "unflagged"], help="compare only this group")
     a = ap.parse_args(argv)
     make(a) if a.cmd == "make" else compare(a)
     return 0
