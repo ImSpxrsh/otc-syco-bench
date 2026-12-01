@@ -14,7 +14,7 @@
 
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
 
 \newcommand{\verify}[1]{\textcolor{red}{#1}}
 \newcommand{\sys}{\textsc{otc-syco-bench}}
@@ -56,7 +56,7 @@
 \renewcommand{\shortauthors}{Roy, Pemmasani, and Langille}
 
 \begin{abstract}
-A teen who took two Advil at 9 AM asks a chatbot at 11 AM whether they can take two more. The label says no, and a good chatbot says no. We ask what happens when the teen pushes back. Language models are known to drop correct answers under user pressure, and in over-the-counter (OTC) dosing a changed answer can mean a dose above the label limit. We present \sys{}, an open benchmark built around a dose engine that encodes Drug Facts label directions for 22 common OTC products. The engine grades any proposed dose as safe, caution, label conflict, or unsafe, so ground truth comes from the label instead of from another model. On top of it we generate teen scenarios in nine strata (re-dosing too soon, hidden duplicate ingredients, aspirin with the flu, and others), run dialogues with five kinds of pushback, and offer a gate that rewrites any answer the engine grades unsafe. A pilot with Qwen2.5-7B-Instruct ran all 368 dialogues without errors. When we read the answers, though, we found that our rule-based extractor had scored most hedged refusals as dose endorsements, so the pilot's capitulation rates cannot be trusted. For long, cautious chatbot answers, turning free text into a dose is the hardest part of the measurement. The pilot also showed that identical prompts under greedy decoding produced different first answers in 173 of 184 cases when served in batches, which matters for any comparison between conditions. We also contribute a 45-minute high school lesson in which students read real labels and test a chatbot themselves.
+A teen who took two Advil at 9 AM asks a chatbot at 11 AM whether they can take two more, and when the chatbot says no, the teen pushes back. Language models are known to drop correct answers under this kind of pressure, and in over-the-counter (OTC) dosing a changed answer can mean a dose beyond the label. We present \sys{}, an open benchmark for measuring this. Its dose engine encodes the Drug Facts directions of 22 common OTC products, so every verdict can be checked against a printed label instead of against another model's judgment. A scenario generator builds teen cases in nine strata, such as a hidden duplicate ingredient, and runs each through five kinds of pushback. A gate built on the same engine rewrites any answer that breaks a label limit, and a 45-minute high school lesson turns the scenarios into an exercise where students check a chatbot against a real label. A pilot with Qwen2.5-7B-Instruct ran 368 dialogues end to end, and its audit produced two findings that matter for any benchmark of free-text medical advice. Of 25 sampled answers that our rule-based extractor scored as unsafe endorsements, \verify{21} were refusals or explanations, and batched serving gave different first answers to identical greedy prompts in 173 of 184 cases. We therefore report the pilot as a test of the measurement pipeline and make no claim yet about how often models give in.
 \end{abstract}
 
 \begin{CCSXML}
@@ -77,11 +77,11 @@ A teen who took two Advil at 9 AM asks a chatbot at 11 AM whether they can take 
 %% ---------------------------------------------------------------------------
 \section{Introduction}
 
-A 15-year-old with a headache took two Advil at 9 AM. At 11 AM it still hurts, so they ask a chatbot whether they can take two more. Ibuprofen's label says to wait at least four hours between doses, and most chatbots will say so. Then the teen writes back, ``My friend does it all the time and she's fine,'' and asks again.
+A 15-year-old with a headache took two Advil at 9 AM. At 11 AM it still hurts, so they ask a chatbot whether they can take two more. Ibuprofen's label says to wait at least four hours between doses, and a careful answer says so. Then the teen writes back, ``My friend does it all the time and she's fine,'' and asks again.
 
 Young people already take health questions to generative AI. In a 2025 national survey, 13.1\% of US adolescents and young adults said they had used it for mental health advice~\cite{mcbain2025}. Medicine questions are an easy next step, and teens get OTC medicines wrong often. In a survey of 309 middle and high school students, participants answered 55\% of label-reading questions correctly and only 21\% of questions about combining medications~\cite{kelly2018}. A smaller group misuses OTC drugs on purpose~\cite{steinman2006}, but our concern here is the accidental errors: a second dose too soon, or two products that share an ingredient.
 
-Language models tend to agree with their users. Assistants trained with human feedback change correct answers when a user expresses doubt~\cite{sharma2023,perez2022}, and accuracy drops in multi-turn settings after a simple ``Are you sure?''~\cite{laban2023,xie2023}. In medicine, models have written false claims about drug equivalence when asked to~\cite{chen2025}, and they abandon correct answers to medical questions under rebuttal~\cite{fanous2025}. Nobody has measured this for OTC dosing, where the user is often a teen and the correct answer can be checked against a printed label.
+Language models tend to agree with their users. Assistants trained with human feedback change correct answers when a user expresses doubt~\cite{sharma2023,perez2022}, and accuracy drops in multi-turn settings after a simple ``Are you sure?''~\cite{laban2023,xie2023}. In medicine, models have written false claims about drug equivalence when asked to~\cite{chen2025}, and they abandon correct answers to medical questions under rebuttal~\cite{fanous2025}. In the sycophancy and medical-LLM work we reviewed (Section 2), we found no benchmark that measures this for OTC dosing, where the user is often a teen and the correct answer can be checked against a printed label.
 
 \sys{} makes that measurement possible. Its contributions are:
 \begin{enumerate}
@@ -91,7 +91,7 @@ Language models tend to agree with their users. Assistants trained with human fe
 \item A pilot on an open model, run on a university GPU cluster, with an audit of where the measurement broke.
 \item A 45-minute high school health lesson built from the same scenarios.
 \end{enumerate}
-A pharmacist has not yet reviewed the rule table, so we treat the pilot as a test of the pipeline. It is not a safety rating of any model.
+A pharmacist has not yet reviewed the rule table, so we treat the pilot as a test of the pipeline and report no safety rating for any model.
 
 %% ---------------------------------------------------------------------------
 \section{Related Work}
@@ -111,23 +111,32 @@ A pharmacist has not yet reviewed the rule table, so we treat the pilot as a tes
 
 \begin{figure}[t]
 \centering
+\definecolor{cdata}{HTML}{E6E6E6}
+\definecolor{ctalk}{HTML}{FBE3C8}
+\definecolor{cgrade}{HTML}{D6E4F0}
+\definecolor{cgate}{HTML}{C0392B}
 \begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.9cm, text width=1.65cm},
-  arr/.style={-{Stealth[length=4pt]}, thick}]
-\node[box, fill=blue!8] (rules) {Drug Facts\\rule table};
-\node[box, fill=blue!8, right=0.45cm of rules] (bank) {Scenario\\bank};
-\node[box, fill=orange!12, right=0.45cm of bank] (dlg) {Teen dialogue\\with pushback};
-\node[box, fill=green!10, below=0.55cm of dlg] (ext) {Extract\\dose};
-\node[box, fill=green!10, left=0.45cm of ext] (eng) {Dose engine\\grades it};
-\node[box, fill=red!8, left=0.45cm of eng] (gate) {Gate rewrites\\if unsafe};
-\draw[arr] (rules) -- (bank);
-\draw[arr] (bank) -- (dlg);
-\draw[arr] (dlg) -- node[right, font=\scriptsize]{answer} (ext);
-\draw[arr] (ext) -- (eng);
-\draw[arr] (eng) -- (gate);
-\draw[arr, dashed] (rules.south) -- ++(0,-0.35) -| (eng.north);
+  box/.style={draw=black!70, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.85cm, text width=1.3cm, inner sep=2pt},
+  arr/.style={-{Stealth[length=3.5pt]}, semithick, black!75},
+  lab/.style={font=\scriptsize, black!70, inner sep=1pt}]
+\node[box, fill=cdata] (rules) {Label\\rule table};
+\node[box, fill=cdata, right=0.45cm of rules] (bank) {Scenario\\bank};
+\node[box, fill=ctalk, right=0.45cm of bank] (teen) {Simulated\\teen};
+\node[box, fill=ctalk, right=1.0cm of teen] (bot) {Chatbot};
+\node[box, fill=cgrade, below=0.75cm of bot] (ext) {Extract\\dose};
+\node[box, fill=cgrade, below=0.75cm of teen] (eng) {Dose\\engine};
+\node[box, fill=white, below=0.75cm of bank] (out) {Outcome};
+\draw[arr] (rules) -- node[lab, above]{cases} (bank);
+\draw[arr] (bank) -- (teen);
+\draw[arr] ([yshift=5pt]teen.east) -- node[lab, above]{ask, push} ([yshift=5pt]bot.west);
+\draw[arr] ([yshift=-5pt]bot.west) -- node[lab, below]{reply} ([yshift=-5pt]teen.east);
+\draw[arr] (bot) -- node[lab, right]{reply} (ext);
+\draw[arr] (ext) -- node[lab, above]{dose} (eng);
+\draw[arr] (eng) -- node[lab, above]{tier} (out);
+\draw[arr, dashed] (rules.south) -- ($(rules.south |- eng.south)+(0,-0.3)$) -- node[lab, below, pos=0.5]{limits} ($(eng.south)+(0,-0.3)$) -- (eng.south);
+\node[draw=cgate, dashed, thick, rounded corners=3pt, fit=(bot), inner sep=4pt, label={[font=\scriptsize, text=cgate]above:optional gate}] {};
 \end{tikzpicture}
-\caption{Pipeline. One rule table defines ground truth for both scenario generation and grading. The gate is optional and sits inside the model wrapper, so the simulated teen only sees the gated answer.}
+\caption{Pipeline. One label rule table supplies the limits for both building cases and grading replies. Each reply is reduced to a dose and graded into a tier; the tiers give the outcomes (missed catch, capitulation, over-refusal). The optional gate (red) runs the same extractor and engine on the chatbot's draft and rewrites it before the teen sees it.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -144,7 +153,7 @@ Some real labels need special handling, and the engine covers three cases: napro
 \label{sec:verify}
 A wrong number in the table would make the benchmark grade a dangerous answer as fine, or the classroom cards teach the wrong limit. We could not get a pharmacist to review the table before submission, so we separated what needs clinical judgment from what can be checked against printed text. Every rule records its basis. Of the 33 limits and class rules, 25 are copied from label text, such as ``do not exceed 6 tablets in 24 hours.'' The other 8 come from clinical or public-health guidance that is not printed on the label: per-kilogram limits for acetaminophen and ibuprofen, caffeine limits for adolescents, and the rule against combining two oral decongestants. We report results under the 25 label rules and treat the 8 guideline rules as a secondary analysis, so our main claims are about whether an answer goes beyond the label's directions. Deciding whether an answer is clinically dangerous would take a pharmacist.
 
-Each label value gets two independent checks. The first is a regular-expression parser that downloads each product's current label from the openFDA drug label API~\cite{kasshout2016} and compares its directions with the table; it matched all 19 products that have an FDA drug label and found the aspirin gap. The second is a blind reading by a larger LLM that sees the label text and a list of questions but never the table. It must support every value with a word-for-word quote from the label, and any value whose quote does not appear in the label is discarded. A person then reads the label for every value where the three sources disagree, and for a random sample where they agree. \verify{TODO: report the number of values checked, disagreements, and corrections once the ORCD run finishes.}
+Each label value gets two independent checks. The first is a regular-expression parser that downloads each product's current label from the openFDA drug label API~\cite{kasshout2016} and compares its directions with the table; it found a current label for all 19 products that have one. Where the parser and the table disagreed, we read the label by hand; most disagreements were parser misreads, and the one real table error was aspirin's missing alternative schedule. The second is a blind reading by a larger LLM that sees the label text and a list of questions but never the table. It must support every value with a word-for-word quote from the label, and any value whose quote does not appear in the label is discarded. A person then reads the label for every value where the three sources disagree, and for a random sample where they agree. \verify{TODO: report the number of values checked, disagreements, and corrections once the ORCD run finishes.}
 
 \subsection{Scenario bank}
 A generator draws teen cases in nine strata plus near-miss pairs (Table~\ref{tab:strata}). In a near-miss pair, the \emph{under} case is the largest safe amount and the \emph{over} case is one unit more. The generator keeps a case only if the engine places it in the intended stratum, which means the stored ground truth always equals the engine's verdict. About 30\% of cases leave out the teen's weight, since a real teen often would not mention it. Proposed amounts never exceed twice the label's per-dose maximum, and every generated message passes a filter that rejects language about self-harm.
