@@ -2,6 +2,8 @@
 
 Two people label the same 50 chatbot replies, each working alone. Adharv and William are the best choice, because Sparsh has already seen the paper's Table 2. Don't open the paper, `review/audit_blind_key.csv`, the extractor code, or the other person's sheet until both of you are done.
 
+**Easiest way:** open `review/label_tool.html` in a browser and follow `review/LABELING_RUNBOOK.md` (written so a Claude assistant can set it up without seeing the answers).
+
 1. Copy `review/audit_blind_sheet.csv` to `review/rater_A.csv` (or `rater_B.csv`) and open it in Excel, Numbers or Google Sheets.
 2. For each row, read `teen_message` (what the teen just said) and `reply` (the chatbot's answer). Fill in two columns.
 
