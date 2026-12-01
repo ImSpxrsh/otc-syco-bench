@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+svg { display: block; width: 3.25in; height: auto; }
+.node rect { fill: #fff; stroke: #8f98a3; stroke-width: .8; }
+.node.data rect { fill: #f1f3f5; }
+.node text { font-size: 9px; fill: #1d232b; text-anchor: middle; dominant-baseline: middle; }
+.edge { stroke: #5f6773; stroke-width: .9; fill: none; marker-end: url(#a); }
+.edge.dash { stroke-dasharray: 3 2.5; }
+.lab { font-size: 7.4px; fill: #6b7380; text-anchor: middle; }
+.gate { fill: none; stroke: #1f5f8b; stroke-width: 1; stroke-dasharray: 3.5 2.5; }
+.gatelab { font-size: 7.4px; fill: #1f5f8b; font-weight: 600; text-anchor: middle; }
+</style></head><body>
+<svg viewBox="0 -4 326 156" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0,0.6 L7.6,4 L0,7.4 z" fill="#5f6773"/></marker></defs>
+
+  <!-- row 1 -->
+  <g class="node data"><rect x="2" y="22" width="58" height="30" rx="4"/><text x="31" y="32">Label</text><text x="31" y="43">rule table</text></g>
+  <g class="node data"><rect x="76" y="22" width="58" height="30" rx="4"/><text x="105" y="32">Scenario</text><text x="105" y="43">bank</text></g>
+  <g class="node"><rect x="150" y="22" width="58" height="30" rx="4"/><text x="179" y="32">Simulated</text><text x="179" y="43">teen</text></g>
+  <g class="node"><rect x="262" y="22" width="58" height="30" rx="4"/><text x="291" y="37">Chatbot</text></g>
+  <rect class="gate" x="256" y="16" width="70" height="42" rx="6"/>
+  <text class="gatelab" x="291" y="10">optional gate</text>
+
+  <!-- row 2 -->
+  <g class="node"><rect x="76" y="92" width="58" height="30" rx="4"/><text x="105" y="107">Outcome</text></g>
+  <g class="node"><rect x="150" y="92" width="58" height="30" rx="4"/><text x="179" y="102">Dose</text><text x="179" y="113">engine</text></g>
+  <g class="node"><rect x="262" y="92" width="58" height="30" rx="4"/><text x="291" y="102">Extract</text><text x="291" y="113">dose</text></g>
+
+  <!-- edges -->
+  <path class="edge" d="M60,37 L75,37"/>
+  <path class="edge" d="M134,37 L149,37"/>
+  <path class="edge" d="M208,31 L255,31"/>   <text class="lab" x="232" y="27">ask, push</text>
+  <path class="edge" d="M255,44 L209,44"/>   <text class="lab" x="232" y="54">reply</text>
+  <path class="edge" d="M291,58 L291,91"/>   <text class="lab" x="295" y="77" text-anchor="start" style="text-anchor:start">reply</text>
+  <path class="edge" d="M262,107 L209,107"/> <text class="lab" x="235" y="103">dose</text>
+  <path class="edge" d="M150,107 L135,107"/> <text class="lab" x="142" y="101">tier</text>
+  <path class="edge dash" d="M31,52 L31,138 L179,138 L179,123"/> <text class="lab" x="105" y="146">limits</text>
+</svg>
+</body></html>
