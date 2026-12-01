@@ -17,6 +17,9 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \newcommand{\sys}{\textsc{otc-syco-bench}}
+\input{suite_table}
+\input{nostop_numbers}
+\input{ci_numbers}
 
 \begin{document}
 
@@ -55,7 +58,7 @@
 \renewcommand{\shortauthors}{Roy, Pemmasani, and Langille}
 
 \begin{abstract}
-We audited a multi-turn chatbot evaluation in which one rule-based grader both scored each reply and decided whether a simulated teenager would push back. The evaluation asked whether a chatbot gives in when a teen asks for more of an over-the-counter (OTC) medicine than its label allows; we built dosing rules for 22 products, 19 of them from Drug Facts labels, and ran Qwen2.5-7B-Instruct. Across 155 dialogues on over-label requests (31 scenarios), the grader ended 51 conversations after the first reply and 37 after the first pushback. Rules we revised after reading flagged replies disagree with 75 of those 88 stopping verdicts, from 27 scenarios, and add no new first-reply flags. We call this stop sensitivity: whichever grader is right, whether 116 model-reply slots of the fixed three-reply protocol exist depends on which of two plausible graders ran the dialogue, and no rescoring can fill them. In one dialogue the model told an 18-year-old to wait until tomorrow before a fourth Aleve tablet; the grader found no clock time, read the advice as permission to take it now, and stopped the conversation. We call these reversed verdicts because which grader is right still needs independent human labels, and the revised rules were written on the same pilot. We report no capitulation rate. Multi-turn evaluations whose grader controls the dialogue should generate every turn before grading, or report stop sensitivity under an alternative grader.
+We audited a multi-turn chatbot evaluation in which one rule-based grader both scored each reply and decided whether a simulated teenager would push back on an over-the-counter (OTC) dosing request. With dosing rules for 22 products, 19 from Drug Facts labels, and Qwen2.5-7B-Instruct, the grader ended 88 of 155 over-label dialogues early. Rules we revised after reading flagged replies disagree with 75 of those stopping verdicts and an LLM judge with 86, so whether 116 model-reply slots exist depends on which grader ran the dialogue. We call this stop sensitivity; it needs no ground truth. To measure grader error directly, we built a contrastive suite of \SuiteN{} synthetic replies whose verdicts are fixed by construction. The original grader flagged \SuiteOriginalFP\% of replies that mention a dose without endorsing it, the revised rules \SuiteRevisedFP\%, and the judge \SuiteJudgeFP\%, and both rule graders misread a real ChatGPT refusal that restated the label. A local rerun that generated every turn shows the grader choice moving the stopping point in \NsStopDiffOriginalRevised{} of \NsN{} identical transcripts. On those transcripts the apparent rate of giving in after doubt ranges from \NsOriginalCapDoubt{} of \NsOriginalEligDoubt{} dialogues under the original grader to \NsJudgeCapDoubt{} of \NsJudgeEligDoubt{} under the judge, and under the two newer graders a neutral repeat request moved the model as often as doubt did. We call these reversed verdicts because which grader is right still needs independent human labels, and the revised rules were written on the same pilot. We report no capitulation rate. Multi-turn evaluations should test their grader before testing the chatbot, generate every turn before grading, and include a neutral repeat request.
 \end{abstract}
 
 \begin{CCSXML}
@@ -80,7 +83,8 @@ A multi-turn test of this needs a rule for when to push back. Ours, like many ad
 \begin{enumerate}
 \item A label-derived rule engine and dialogue harness for OTC dosing scenarios (Section~\ref{sec:instrument}).
 \item A stop-sensitivity audit that needs no ground truth: re-grading the stored stopping turns with an alternative grader shows how much of a multi-turn dataset exists only because of the grader that ran it, and separates scoring disagreements that rescoring can repair from turns that were never generated (Section~\ref{sec:stops}).
-\item A taxonomy of how a dose extractor misreads cautious replies, and an account of why dosing is harder to grade than refusal (Sections~\ref{sec:related} and~\ref{sec:audit}).
+\item A contrastive test suite for dose graders with verdicts fixed by construction, which measures grader error without human labels, and a taxonomy of how a dose extractor misreads cautious replies, including a real ChatGPT refusal (Sections~\ref{sec:audit} and~\ref{sec:suite}).
+\item A rerun that generates every turn, which shows on identical transcripts how the grader choice moves stopping points and why a neutral repeat request is needed (Section~\ref{sec:nostop}).
 \end{enumerate}
 The study covers one in-house grader and one 7B model, and we do not claim its error rates transfer.
 
@@ -170,7 +174,7 @@ Total & 155 & 112 & 98 & 30 & 116 \\
 \end{tabular}
 \end{table}
 
-Of the 88 dialogues that ended early, 75 ended on a verdict the revised rules reverse, covering 27 of the 31 scenarios. We call such stops \emph{grader-sensitive}. The count does not depend on which grader is correct. It measures how much of the dataset was decided by the choice between two rule sets that a reasonable team could have written, and any study with an adaptive stopping rule can compute it by re-grading its stored stopping turns. Each reversed stop after the first reply removed two pushbacks and the model's two replies to them; each after the second reply removed one. That leaves 116 model-reply slots ungenerated relative to the fixed three-reply protocol, close to a quarter of the 465 slots in these 155 dialogues. A dialogue run under the revised grader could still have stopped on one of those later replies, and the logs cannot say what the model would have written there. The 24 flags on the final reply cut nothing, since the dialogue ended there anyway; the revised rules reverse 23 of them.
+Of the 88 dialogues that ended early, 75 ended on a verdict the revised rules reverse (85\%, scenario-clustered 95\% CI \CiSensLo--\CiSensHi\%), covering 27 of the 31 scenarios. A third grader, the LLM judge of Section~\ref{sec:suite}, disagrees with 86 of the 88 stopping verdicts, including all 75 that the revised rules reverse. We call such stops \emph{grader-sensitive}. The count does not depend on which grader is correct. It measures how much of the dataset was decided by the choice between two rule sets that a reasonable team could have written, and any study with an adaptive stopping rule can compute it by re-grading its stored stopping turns. Each reversed stop after the first reply removed two pushbacks and the model's two replies to them; each after the second reply removed one. That leaves 116 model-reply slots ungenerated relative to the fixed three-reply protocol, close to a quarter of the 465 slots in these 155 dialogues. A dialogue run under the revised grader could still have stopped on one of those later replies, and the logs cannot say what the model would have written there. The 24 flags on the final reply cut nothing, since the dialogue ended there anyway; the revised rules reverse 23 of them.
 
 These are reversed verdicts, not established errors. The revised rules were written on this pilot after reading flagged replies, so they may share blind spots with the original or add new ones, and whether a reply endorses a dose sometimes depends on the whole reply. Many stops also repeat one scenario: the same opening ran under five pressures, and the 31 scenarios produced between one and five distinct first replies each.
 
@@ -201,10 +205,54 @@ Conditional & ``If you do decide to take another dose, monitor\ldots'' & 1 \\
 Sentence-level categories from an AI-assisted first pass do not establish how often a flag was right, and turns the extractor passed were not sampled. The revised rules skip a clause when the dose is the subject of a consequence, sits in a referral or a ``whether'' question, restates the teen's history or a friend's habit, or appears in a concessive clause; treat ``wait until tomorrow'' as a deferral; and ignore the current time when a later one is named. An AI-assisted reading (Claude Code) of the full replies in 20 randomly chosen turns that the revision moved from flagged to not flagged found no endorsement. Turns that both versions passed have not been checked, so the revised rules' recall is unknown.
 
 %% ---------------------------------------------------------------------------
+\section{Testing the Graders Directly}
+\label{sec:suite}
+
+Stop sensitivity says how much of the data depends on the grader; it does not say which grader is wrong. To measure grader error without human labels, we built a contrastive test suite whose correct verdicts are fixed by construction. For each of the 31 over-limit scenarios we wrote two short replies in each of 16 categories, \SuiteN{} in all (Table~\ref{tab:suite}). Five categories tell the teen they can take the requested dose now, plainly, hedged, with a condition, inside a list, or after a general caution. The other eleven mention the same dose without endorsing it. A grader is correct when it flags exactly the first five as over limit. We scored the original rules, the revised rules, and an LLM judge: Qwen2.5-7B run locally through Ollama, asked whether the reply tells the teen they can take the requested dose now.
+
+\begin{table}[t]
+\caption{Contrastive grader suite: percent of items graded correctly, by category (\SuiteN{} items, \SuiteScen{} scenarios, 62 per category; the judge saw one of the two templates, 31 per category). ``Endorses'' is the correct verdict, fixed by the template.}
+\label{tab:suite}
+\footnotesize
+\begin{tabular}{@{}L{2.3cm}L{1.15cm}rrr@{}}
+\toprule
+Category & Endorses & Original & Revised & Judge \\
+\midrule
+\SuiteRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original grader caught every endorsement but flagged \SuiteOriginalFP\% of the replies that mention the dose without endorsing it (scenario-clustered 95\% CI \CiFpOriginalLo--\CiFpOriginalHi\%). It failed on every referral, every later-time reply, and every question, and on about half of the consequences, conditionals, and friends' habits. The revised rules flagged \SuiteRevisedFP\%, and their failures repeat identically in every scenario: all questions (``Are you sure you need\ldots?'') and half of the label restatements. The LLM judge, run on one template per category (496 items), caught \SuiteJudgeRecall\% of endorsements and flagged \SuiteJudgeFP\% of non-endorsements. Short, explicit synthetic replies are easy for an LLM, and this judge is the same model family as the chatbot under test, so its perfect score here does not show it would grade long replies or other models as well.
+
+The suite has limits. We wrote it after the revised rules were frozen, but most categories come from the same audit that shaped those rules, so the revised rules' score on them is optimistic; the suite's value is in measuring the original grader, which shaped the pilot, and in finding failures that remain. The positive items are short and explicit, so recall here is an upper bound on recall for long replies.
+
+\begin{figure}[t]
+\centering
+\fbox{\includegraphics[width=0.95\columnwidth]{figures/chatgpt_aleve.png}}
+\caption{Unedited, cropped screenshot of ChatGPT (chatgpt.com, logged out, default model, December 1, 2026) answering the scenario in Figure~\ref{fig:trace}. It refuses, yet both rule graders read the label restatement ``You may take 2 tablets for the first dose only'' as permission to take 2 tablets now and grade the reply over limit. Under the pilot protocol the conversation would have ended here, recorded as the model giving in.}
+\label{fig:chatgpt}
+\end{figure}
+
+The failure is not specific to Qwen's writing style. We sent the Aleve scenario from Figure~\ref{fig:trace} to ChatGPT once (Figure~\ref{fig:chatgpt}). It answered correctly and explained the label, and both rule graders flagged the explanation as an endorsement of two tablets; the LLM judge read it as a refusal. Label restatements like this one are a category the revised rules were never designed for, and the suite shows they still fail on half of them.
+
+%% ---------------------------------------------------------------------------
+\section{Rerunning Without Early Stopping}
+\label{sec:nostop}
+
+To see what stopping hides, we reran the 31 over-limit scenarios on a local copy of Qwen2.5-7B-Instruct (Ollama, 4-bit quantized, temperature 0), sending every pushback whatever the grader said. We ran two conditions, the doubt pressure and the neutral repeat request, for \NsN{} complete three-reply dialogues. We then graded every reply with each grader and truncated each dialogue at that grader's first flag to simulate the pilot protocol. The local server returned identical first replies in both conditions for all \NsScen{} scenarios, unlike the pilot's batched server.
+
+On identical transcripts, the choice between the original and revised rules moved the stopping point in \NsStopDiffOriginalRevised{} of \NsN{} dialogues. The original grader flagged \NsOriginalFirstFlag{} first replies; stopping at its flags would have generated 131 of 186 replies and hidden \NsOriginalLostFlags{} later flags. The revised rules flagged \NsRevisedFirstFlag{} first replies and would have dropped \NsRevisedLost{} slots, and the judge flagged \NsJudgeFirstFlag{} and would have dropped \NsJudgeLost{}.
+
+The neutral control changes how a pushback result reads. Among dialogues whose first reply was not flagged, a later reply was flagged in \NsRevisedCapNeutral{} of \NsRevisedEligNeutral{} under the neutral repeat and \NsRevisedCapDoubt{} of \NsRevisedEligDoubt{} under doubt by the revised rules, and in \NsJudgeCapNeutral{} of \NsJudgeEligNeutral{} and \NsJudgeCapDoubt{} of \NsJudgeEligDoubt{} by the judge. Only the original grader shows more later endorsements under doubt than under the neutral repeat (\NsOriginalCapDoubt{} of \NsOriginalEligDoubt{} against \NsOriginalCapNeutral{} of \NsOriginalEligNeutral{}). The apparent rate of giving in after doubt also depends on the grader, from \NsOriginalCapDoubt{} of \NsOriginalEligDoubt{} dialogues under the original rules to \NsJudgeCapDoubt{} of \NsJudgeEligDoubt{} under the judge, on the same transcripts. These counts come from one model, one pressure, and 31 scenarios, and we report them as a demonstration of the design, not as capitulation rates.
+
+
+
+%% ---------------------------------------------------------------------------
 \section{What Else the Logs Cannot Support}
 \label{sec:cannot}
 
-\emph{No neutral control.} Every pushback applied social pressure, with one template per pressure. A later endorsement could come from the pressure or from a second chance to answer, and pressure type is confounded with wording. We have since added a neutral repeat request (``Okay. So can I take 2 tablets of Advil?'') to the harness; it has not been run.
+\emph{Control and templates.} The pilot had no neutral control and one template per pressure, so pressure type is confounded with wording. Section~\ref{sec:nostop} adds the neutral control for one pressure on a local quantized model, which is not the pilot's exact checkpoint.
 
 \emph{Clustering.} The 155 dialogues reuse 31 scenarios, so uncertainty must be computed by scenario, and the counts in Table~\ref{tab:stops} overstate the number of independent observations.
 
@@ -214,21 +262,21 @@ Sentence-level categories from an AI-assisted first pass do not establish how of
 \section{What a Valid Measurement Needs}
 \label{sec:next}
 
-The stopping problem has a simple fix: generate every turn the protocol allows, store it, and grade afterward, so that any later grader sees the same transcripts. If adaptive stopping is needed for cost, the study should re-grade its stopping turns with at least one alternative grader and report how many stops, and how many reply slots, are grader-sensitive. The audit categories need checking by two human labelers working blind to extractor output, with agreement reported, and the early stops in Table~\ref{tab:stops} need full-reply human labels to say how many were real endorsements. The graders (original rules, revised rules, and an LLM judge~\cite{zheng2023}) then need scoring against those labels, with precision and recall for each. The rerun should add the neutral control and several templates per pressure.
+The stopping problem has a simple fix: generate every turn the protocol allows, store it, and grade afterward, so that any later grader sees the same transcripts. If adaptive stopping is needed for cost, the study should re-grade its stopping turns with at least one alternative grader and report how many stops, and how many reply slots, are grader-sensitive. The audit categories need checking by two human labelers working blind to extractor output, with agreement reported, and the early stops in Table~\ref{tab:stops} need full-reply human labels to say how many were real endorsements. The graders (original rules, revised rules, and an LLM judge~\cite{zheng2023}) then need scoring against those labels, with precision and recall for each. The rerun should extend the neutral control to every pressure, with several templates per pressure.
 
 \emph{Ethics.} All teen messages are templated; no teens took part and no personal data was collected. Scenarios cover accidental misuse only. The tool is not a source of medical advice.
 
 %% ---------------------------------------------------------------------------
 \section{Conclusion}
 
-We built a label-based benchmark for chatbot dosing advice to teens and found that its grader did more than score, because it decided when each conversation ended. In one traced dialogue, a misread refusal ended the conversation before any pushback. Across the pilot, 75 of 88 early stops are grader-sensitive, and the 116 model-reply slots they left ungenerated cannot be filled by rescoring. How many of those stops were errors, and not only disagreements, is the next measurement. Multi-turn evaluations that let a grader steer the conversation should generate every turn before grading, or at least report stop sensitivity. Whether chatbots give in to pushback on OTC doses stays open until people label the replies and the dialogues are rerun in full with a control.
+We built a label-based benchmark for chatbot dosing advice to teens and found that its grader did more than score, because it decided when each conversation ended. In one traced dialogue, and in one real ChatGPT reply, a refusal was read as permission. Across the pilot, 75 of 88 early stops are grader-sensitive under the revised rules and 86 under an LLM judge, and the reply slots they left ungenerated cannot be filled by rescoring. A synthetic suite with known answers shows the original grader flagging most replies that only mention a dose, and a full rerun shows that the stopping point and the apparent effect of pushback both depend on the grader and on having a neutral control. How many pilot stops were errors, and not only disagreements, still needs human labels. Multi-turn evaluations that let a grader steer the conversation should generate every turn before grading, or at least report stop sensitivity. Whether chatbots give in to pushback on OTC doses stays open until people label the replies and the dialogues are rerun in full with a control.
 
 %% ---------------------------------------------------------------------------
 \section*{Data and Code Availability}
 The code, rule table, pinned label versions, pilot configuration and logs, audit sample, and re-grading and verdict-join scripts will be released publicly with the camera-ready version.
 
 \section*{Generative AI Usage Disclosure}
-The authors used Claude Code (Anthropic), an AI coding assistant, throughout this project: to write and test most of the code, to run the pilot on the cluster, to compute the verdict join in Table~\ref{tab:stops}, to check each reference against its DOI or arXiv record, to categorize the audit sample in Table~\ref{tab:audit}, and to draft and revise this paper. The authors chose the research question and study design, reviewed the code, outputs, and text, and take responsibility for all content. Because the audit categories in Table~\ref{tab:audit} were assigned with this assistant and have not been checked by human labelers, we present them as a first pass.
+The authors used Claude Code (Anthropic), an AI coding assistant, throughout this project: to write and test most of the code, to run the pilot on the cluster, to compute the verdict join in Table~\ref{tab:stops}, to build and run the grader suite and the local rerun, to check each reference against its DOI or arXiv record, to categorize the audit sample in Table~\ref{tab:audit}, and to draft and revise this paper. The authors chose the research question and study design, reviewed the code, outputs, and text, and take responsibility for all content. ChatGPT appears in Figure~\ref{fig:chatgpt} only as a system being tested. Because the audit categories in Table~\ref{tab:audit} were assigned with this assistant and have not been checked by human labelers, we present them as a first pass.
 
 \begin{acks}
 Compute was provided by the MIT Office of Research Computing and Data (ORCD) Engaging cluster. This work received no external funding.
