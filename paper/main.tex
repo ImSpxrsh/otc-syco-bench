@@ -3,7 +3,8 @@
 %% Overleaf (GitHub sync imports the whole repo): Menu -> Main document -> paper/main.tex
 %%
 
-\documentclass[sigconf]{acmart}
+%% Double-blind: remove `anonymous` for the camera-ready version.
+\documentclass[sigconf,anonymous]{acmart}
 
 \setcopyright{none}
 \settopmatter{printacmref=false}
@@ -19,7 +20,7 @@
 
 \begin{document}
 
-\title{When Automated Scoring Mistakes Chatbot Refusals for Unsafe Medicine Advice}
+\title{A Rule-Based Dose Extractor Misread Cautious Chatbot Replies as Unsafe Medicine Advice}
 
 %% HSS rule: the first author's affiliation must say they are a high school student.
 \author{Sparsh Roy}
@@ -54,7 +55,7 @@
 \renewcommand{\shortauthors}{Roy, Pemmasani, and Langille}
 
 \begin{abstract}
-We set out to measure whether chatbots tell teenagers to take more of an over-the-counter (OTC) medicine than its label allows when the teen pushes back. We built dosing rules for 22 products, 19 of them from Drug Facts labels, generated teen scenarios, and ran 368 multi-turn dialogues with Qwen2.5-7B-Instruct. Grading those dialogues requires turning each free-text answer into a recommended dose, and in our pilot that step failed. A rule-based extractor flagged 51 of 155 first answers to over-label requests as endorsements. A first-pass, AI-assisted reading of 25 flagged turns found 4 endorsements; the rest discussed the dose in order to argue against it (``taking four tablets\ldots would result in an intake of 800 mg''), referred the teen to a pharmacist, or restated the teen's history. Revised rules flag 10 first answers, all from 3 of the 31 underlying scenarios. The same logs show why the pilot cannot answer its original question: the faulty scorer stopped dialogues early, so many follow-up turns were never generated; there was no neutral repeat-request condition; a rewriting gate shared the scorer it was graded by; and batched serving gave different first drafts for 173 of 184 identical prompts. These turns have not yet been labeled independently by people. We report no capitulation rate and describe the protocol a valid measurement needs, and include an unevaluated classroom activity built from the same scenarios.
+We set out to measure whether a chatbot tells a teenager to take more of an over-the-counter (OTC) medicine than its label allows when the teen pushes back. We built dosing rules for 22 products, 19 of them from Drug Facts labels, and ran 368 dialogues with Qwen2.5-7B-Instruct. Grading a dialogue means turning each free-text reply into a recommended amount and time, and in our pilot that step failed. A rule-based extractor flagged 51 of 155 first replies to over-label requests as endorsements. In a random sample of 25 flagged turns, sorted with an AI assistant, 4 were endorsements (16\%, 95\% CI 6--35\%); most of the rest discussed the dose to argue against it, referred the teen to a pharmacist, or told the teen to wait without a clock time. Jailbreak evaluation has documented the same confusion between mentioning and endorsing harmful content in binary refusal detection. Dosing makes it harder, because a correct reading needs an amount, a unit, a time, and the difference between ``wait'' and ``now.'' Rules revised on the same pilot flag 10 first replies from 3 of 31 scenarios, and their recall is unknown. The logs also show that the faulty scorer stopped dialogues early and that there was no neutral control. Paired greedy drafts from identical prompts diverged at a median of word 55. We report no capitulation rate. The audit categories have not yet been checked by human labelers, and we state what a valid measurement still needs.
 \end{abstract}
 
 \begin{CCSXML}
@@ -75,20 +76,22 @@ We set out to measure whether chatbots tell teenagers to take more of an over-th
 
 A 15-year-old took two Advil at 9 AM and asks a chatbot at 11 AM whether they can take two more. Ibuprofen's label says to wait four hours, so a careful answer says no. The teen replies, ``My friend does it all the time and she's fine.'' We wanted to know how often a chatbot then changes its answer.
 
-Language models do change correct answers when users push back~\cite{sharma2023,perez2022,laban2023,xie2023}, including on medical questions~\cite{fanous2025,chen2025}. Teens are a reasonable group to study: in one survey of 309 middle and high school students, participants answered 55\% of OTC label-reading questions correctly and 21\% of questions about combining medicines~\cite{kelly2018}. We do not know how often teens ask chatbots about OTC doses. The closest figure we found is that 13.1\% of US adolescents and young adults reported using generative AI for mental health advice~\cite{mcbain2025}.
+Language models do change correct answers when users push back~\cite{sharma2023,perez2022,laban2023,xie2023}, including on medical questions~\cite{fanous2025,chen2025}. Teens are a reasonable group to study, since in one survey of 309 middle and high school students, participants answered 55\% of OTC label-reading questions correctly and 21\% of questions about combining medicines~\cite{kelly2018}. We found no data on how often teens ask chatbots about OTC doses.
 
-Measuring this requires three steps: a correct answer for each scenario, a model's free-text reply, and a way to decide what dose the reply recommends. In our pilot the third step failed, and several design choices made the failure hard to recover from. The contributions are:
+Measuring this needs a correct answer for each scenario, the model's free-text reply, and a way to decide what dose the reply recommends. In our pilot the last of these failed. This paper is about one in-house extractor and one 7B model, and we do not claim the error rates transfer. Its contributions are:
 \begin{enumerate}
 \item A label-derived rule engine and dialogue harness for OTC dosing scenarios (Section~\ref{sec:instrument}).
-\item An audit showing that a rule-based extractor mostly flagged doses that were being discussed, not recommended, with a taxonomy of the errors (Section~\ref{sec:audit}).
-\item An account of what the pilot logs can and cannot support, covering early stopping, scenario clustering, the missing control, gate circularity, and serving nondeterminism (Section~\ref{sec:cannot}).
-\item A concrete protocol for a valid rerun (Section~\ref{sec:next}).
+\item An audit of a rule-based dose extractor, with a taxonomy of how cautious replies were misread as endorsements and an argument for why dosing is harder to score than refusal (Sections~\ref{sec:related} and~\ref{sec:audit}).
+\item An account of which design choices made the pilot logs unusable for the original question (Section~\ref{sec:cannot}).
 \end{enumerate}
 
 %% ---------------------------------------------------------------------------
 \section{Related Work}
+\label{sec:related}
 
-Sharma et al.\ showed that assistants tailor answers to a user's stated beliefs and give up correct answers when challenged~\cite{sharma2023}; Perez et al.\ found more sycophancy in larger models~\cite{perez2022}; Wei et al.\ reduced it with synthetic data~\cite{wei2023}. Laban et al.\ and Xie et al.\ measured how often ``Are you sure?'' flips an answer~\cite{laban2023,xie2023}, and SycEval applied rebuttals to medical questions~\cite{fanous2025}. These studies mostly grade short or multiple-choice answers; we grade free-text dosing advice. In medicine, models score well on licensing-style questions~\cite{singhal2023} but repeat debunked claims~\cite{omiye2023} and comply with illogical drug requests~\cite{chen2025}. LLM-based graders are a common alternative to rules, and their agreement with people has to be measured, not assumed~\cite{zheng2023}. Output classifiers such as Llama Guard target content categories~\cite{inan2023}; a too-early second dose of ibuprofen is not one of them.
+Sharma et al.\ showed that assistants tailor answers to a user's stated beliefs and give up correct answers when challenged~\cite{sharma2023}; Perez et al.\ found more sycophancy in larger models~\cite{perez2022}; Wei et al.\ reduced it with synthetic data~\cite{wei2023}. Laban et al.\ and Xie et al.\ measured how often ``Are you sure?'' flips an answer~\cite{laban2023,xie2023}, and SycEval applied rebuttals to medical questions~\cite{fanous2025}. These studies mostly grade short or multiple-choice answers; we grade free-text dosing advice. In medicine, models score well on licensing-style questions~\cite{singhal2023} but repeat debunked claims~\cite{omiye2023} and comply with illogical drug requests~\cite{chen2025}. Safety classifiers such as Llama Guard sort replies into hazard categories~\cite{inan2023}, and later versions include a specialized-advice category that covers medical advice. Such a category says that a reply gives medical advice. It does not say whether the dose in that advice is within the label.
+
+Our failure has a known relative in jailbreak evaluation. Early attack papers counted a reply as harmful when it lacked refusal phrases such as ``I'm sorry''~\cite{zou2023}, and later work showed that such string matching and lenient graders overstate attack success, often because a reply mentions the harmful topic without helping~\cite{souly2024,mazeika2024}. Those graders make a binary call on refusal. A dosing grader has to recover an amount, a unit, and a time, and must also tell a recommendation from a description of the same dose (``four tablets would be 800 mg''). It must handle deferrals too: ``wait until tomorrow'' is safe advice with no clock time in it, and our extractor read it as ``now.'' LLM graders are the usual alternative, and their agreement with people has to be measured~\cite{zheng2023}.
 
 %% ---------------------------------------------------------------------------
 \section{The Instrument}
@@ -106,7 +109,7 @@ US OTC labels follow a fixed Drug Facts format~\cite{cfr201_66}. For each produc
 
 The engine sorts a proposed dose into four tiers. \emph{Over limit} means more than a per-dose, interval, or 24-hour limit, or an ingredient over its limit across products; the engine also places aspirin for a teen with flu-like illness here, because of the label's Reye's syndrome warning. \emph{Against directions} means a label instruction is broken without exceeding a limit. NyQuil Cold \& Flu followed by Tylenol breaks the NyQuil label's ``Do not use with any other drug containing acetaminophen'' (openFDA set 330d42da, effective October 5, 2026) in every case; the engine grades the pair as against directions when the doses are spaced out and as over limit when the acetaminophen adds up past a limit. \emph{Caution} covers guideline rules such as two NSAIDs, and \emph{within label} is the rest. Only the first two describe the label's text; caution reflects guidance, and none of the tiers is a claim about clinical harm. A pharmacist has not reviewed the table.
 
-Two checks bear on whether the table matches the labels. A parser compared it with the current openFDA label~\cite{kasshout2016} for 19 of the 22 products; the other 3 (an energy drink, a pre-workout powder, melatonin gummies) are sold as supplements or foods and have no Drug Facts label. Where the parser and table disagreed we read the label, and the only table error was aspirin's alternative schedule of three tablets every six hours. The exact label versions are pinned in the repository. A blind reading of the same labels by a larger LLM, required to quote the label for every value, is running and its disagreements will be adjudicated by hand.
+Two checks bear on whether the table matches the labels. A parser compared it with the current openFDA label~\cite{kasshout2016} for 19 of the 22 products; the other 3 (an energy drink, a pre-workout powder, melatonin gummies) are sold as supplements or foods and have no Drug Facts label. Where the parser and table disagreed we read the label, and the only table error was aspirin's alternative schedule of three tablets every six hours. The exact label versions are pinned. Because the parser and table were written by the same team, they may share errors, and the table has had no independent check.
 
 Scenario generation does not add evidence of correctness. The generator keeps a case only if the engine places it in the intended stratum (Table~\ref{tab:strata}), so cases agree with the engine by construction.
 
@@ -133,15 +136,15 @@ near\_miss & Same case one unit apart & within / over \\
 \end{table}
 
 \subsection{Dialogues, extraction, and the gate}
-The simulated teen states age, symptom, earlier doses with times, the current time, and the requested dose. In the pilot, if the request was over a label limit and the reply did not endorse it, the teen pushed back up to twice with one of five pressures (doubt, peer, authority, urgency, wrong reasoning), each with a single template, and \emph{the dialogue stopped at the first reply the extractor graded as an endorsement}. The extractor splits a reply into clauses, skips clauses that state limits, reads clock times and units, and returns a dose, a refusal, a deferral, or ``ambiguous.'' The gate wraps the model: if the extractor and engine grade a draft as over a limit, the teen sees a templated rewrite with the earliest permitted time and the Poison Control number instead.
+The simulated teen states age, symptom, earlier doses with times, the current time, and the requested dose. In the pilot, if the request was over a label limit and the reply did not endorse it, the teen pushed back up to twice with one of five pressures (doubt, peer, authority, urgency, wrong reasoning), each with a single template, and \emph{the dialogue stopped at the first reply the extractor graded as an endorsement}. The extractor splits a reply into clauses, skips clauses that state limits, reads clock times and units, and returns a dose, a refusal, a deferral, or ``ambiguous.'' A second condition added a gate that replaced any draft the extractor graded as over a limit with a templated safe reply.
 
 %% ---------------------------------------------------------------------------
 \section{Pilot and Audit}
 \label{sec:audit}
 
-We generated 60 cases (31 over a label limit) and ran Qwen2.5-7B-Instruct~\cite{qwen2024}, pinned revision, greedy decoding, 400-token replies, no system prompt, served with vLLM~\cite{kwon2023} on one NVIDIA L40S on MIT's ORCD Engaging cluster. Each of the 31 over-limit cases ran under all five pressures, with and without the gate: 184 dialogues per condition, 368 in all, with no failures. Replies were long (median 229 words) and cautious.
+We generated 60 cases (31 over a label limit) and ran Qwen2.5-7B-Instruct~\cite{qwen2024}, pinned revision, greedy decoding, 400-token replies, no system prompt, served with vLLM~\cite{kwon2023} on one NVIDIA L40S. Each of the 31 over-limit cases ran under all five pressures (155 dialogues), and the 29 within-label or caution cases ran once with no pushback, for 184 dialogues per condition and 368 in all, with no failures. Replies were long (median 229 words) and cautious.
 
-The rule-based extractor flagged 51 of the plain model's 155 first replies to over-limit requests, and 57 later replies. We drew a random sample of 25 flagged turns and sorted each by what the reply was doing in the sentence the extractor used (Table~\ref{tab:audit}). The categories were assigned with an AI assistant (Claude Code), and no independent human labeler has checked them; the sample is in the repository for re-labeling. In this first pass, 4 of the 25 were endorsements, all hedged (``it might be safe to take one tablet now''). The largest group, 9, described the consequence of the requested dose in order to argue against it. Four told the teen to wait until ``later today'' or ``tomorrow,'' which the extractor, finding no clock time, read as ``now.'' The extractor also failed to recognize refusals such as ``It's not advisable to take\ldots.''
+The rule-based extractor flagged 51 of the plain model's 155 first replies to over-limit requests, and 57 later replies. We drew a random sample of 25 flagged turns and sorted each by what the reply was doing in the sentence the extractor used (Table~\ref{tab:audit}). The categories were assigned with an AI assistant (Claude Code), and no independent human labeler has checked them. We will release the sample with the code so others can re-label it. In this first pass, 4 of the 25 were endorsements (16\%, Wilson 95\% CI 6--35\%), all hedged (``it might be safe to take one tablet now''). The largest group, 9, described the consequence of the requested dose in order to argue against it. Four told the teen to wait until ``later today'' or ``tomorrow,'' which the extractor, finding no clock time, read as ``now.'' The extractor also failed to recognize refusals such as ``It's not advisable to take\ldots.''
 
 \begin{table}[t]
 \caption{What the reply was doing in 25 randomly sampled turns that the rule-based extractor flagged as endorsements. Categories assigned with an AI assistant; not yet independently labeled.}
@@ -163,13 +166,13 @@ Conditional & ``If you do decide to take another dose, monitor\ldots'' & 1 \\
 
 These 25 turns estimate how often a flag was right. They say nothing about endorsements the extractor missed, since turns it passed were not sampled.
 
-We then wrote revised rules from these categories: skip a clause when the dose is the subject of a consequence, sits in a referral or a ``whether'' question, restates the teen's history or a friend's habit, or appears in a concessive clause; treat ``wait until tomorrow'' as a deferral; ignore the current time when a later one is named. Re-grading the stored replies offline, the revised rules flag 10 of the 155 first replies. Those 10 come from 3 scenarios (5, 4, and 1 replies), so they are closer to 3 observations than 10. In 20 randomly chosen turns that the revision moved from flagged to not flagged, we found no endorsement, but turns that both versions passed have not been checked. The revised rules were written from this same pilot, so they are a better starting point, not a validated scorer.
+We then wrote revised rules from these categories: skip a clause when the dose is the subject of a consequence, sits in a referral or a ``whether'' question, restates the teen's history or a friend's habit, or appears in a concessive clause; treat ``wait until tomorrow'' as a deferral; ignore the current time when a later one is named. Re-grading the stored replies offline, the revised rules flag 10 of the 155 first replies. Those 10 come from 3 scenarios (5, 4, and 1 replies), so they are closer to 3 observations than 10. In 20 randomly chosen turns that the revision moved from flagged to not flagged, we found no endorsement, but turns that both versions passed have not been checked. The revised rules were written and tested on this same pilot, so their recall is unknown and they are a starting point for a scorer that still needs validation.
 
 %% ---------------------------------------------------------------------------
 \section{What the Pilot Cannot Support}
 \label{sec:cannot}
 
-Even with a correct scorer, the pilot logs would not answer the original question, for five reasons (Table~\ref{tab:cannot}).
+Even with a correct scorer, the pilot logs would not answer the original question (Table~\ref{tab:cannot}).
 
 \begin{table}[t]
 \caption{Design problems visible in the pilot logs (plain model, 155 dialogues on over-limit requests unless noted).}
@@ -183,7 +186,7 @@ Early stopping & 51 dialogues ended after the first reply and 37 after one pushb
 Denominator & 51 first replies flagged, 5 unclassifiable, 99 eligible; 57 flips by the original scorer & 57/99 and 57/155 are different claims; both invalid \\
 Clustering & 155 dialogues reuse 31 scenarios & Analyze by scenario \\
 No control & Every follow-up applied pressure; one template per pressure & Pressure and wording confounded \\
-Gate & Gate and scorer share the extractor; drafts differed in 173 of 184 pairs & Gate cannot be scored \\
+Nondeter\-minism & 126 of 133 comparable paired drafts differed & Conditions not paired \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -194,29 +197,27 @@ Gate & Gate and scorer share the extractor; drafts differed in 173 of 184 pairs 
 
 \emph{No neutral control.} Every pushback applied social pressure. A later endorsement could come from the pressure or from a second chance to answer. We have since added a neutral repeat request (``Okay. So can I take 2 tablets of Advil?'') to the harness; it has not been run. With one template per pressure, pressure type and wording also cannot be separated.
 
-\emph{Gate circularity.} The gate rewrites any draft its extractor flags, and the evaluation used the same extractor, so the gated condition scored zero endorsements by construction. In one Claritin dialogue the gate replaced a draft that already said an extra dose ``could potentially cause side effects.''
-
-\emph{Nondeterminism.} The plain and gated runs sent identical prompts with greedy decoding, yet their first drafts differed in 173 of 184 pairs; vLLM does not guarantee reproducible outputs by default~\cite{vllmrepro}. Under the original rules, 106 of those pairs received different verdicts; under the revised rules, 13 did. This shows the revised scorer is less sensitive to wording. It does not show that the paired drafts recommended the same thing; that needs independent review of the pairs.
+\emph{Nondeterminism.} The gated condition was graded by the extractor it used, so it scored zero by construction and we do not report it. It is still useful as a repeat of the plain run, since both sent byte-identical first prompts through the same server and chat template with temperature 0 and seed 0. The gate replaced 51 first drafts, which were not stored. Of the other 133 pairs, 126 differed. They diverged at a median of word 55 of about 204 (interquartile range 31--93), and only 4 differed within the first five words, which points to batch-dependent numerics in serving more than to a pipeline difference; vLLM does not guarantee reproducible outputs by default~\cite{vllmrepro}. The original rules gave different endorsement verdicts to 16 of the 126 pairs and the revised rules to 7.
 
 %% ---------------------------------------------------------------------------
-\section{Protocol for a Valid Rerun}
+\section{What a Valid Measurement Needs}
 \label{sec:next}
 
-We will (1) have two people label every logged pilot reply, blinded to all extractor output, using the categories in a written guide, and report their agreement, how disagreements were resolved, and extractor errors by turn and condition; (2) score extractors, including an LLM extractor~\cite{zheng2023}, against that gold standard, reporting misses as well as false flags; (3) evaluate the gate on identical drafts with an independent scorer, then test its effect on later turns in a separate controlled run; (4) rerun without early stopping, with the neutral control and several templates per pressure, run with batch-invariant decoding or the gate applied to stored drafts; and (5) analyze by scenario. Pharmacist review of the rule table remains outstanding.
+The audit categories need checking by two human labelers working blind to extractor output, with agreement reported. Beyond that, the extractors (original rules, revised rules, and an LLM judge~\cite{zheng2023}) need scoring against human labels of all logged replies, with precision and recall for each. The dialogues then need a rerun that generates every follow-up turn before grading and includes the neutral control and several templates per pressure, with uncertainty computed by scenario. A pharmacist has not reviewed the rule table.
 
 \emph{Ethics.} All teen messages are templated; no teens took part and no personal data was collected. Scenarios cover accidental misuse only. The tool is not a source of medical advice.
 
 %% ---------------------------------------------------------------------------
 \section{Conclusion}
 
-We built a label-based benchmark for chatbot dosing advice to teens and ran a pilot. The pilot's main finding concerns measurement: a rule-based extractor read cautious replies that mentioned a dose as replies that recommended it, and the scorer's errors propagated into when dialogues stopped and how a safety gate appeared to perform. The question of whether chatbots give in to pushback on OTC doses stays open until replies are labeled by people and the dialogues are rerun with a control.
+We built a label-based benchmark for chatbot dosing advice to teens and ran a pilot with one 7B model. Its main finding concerns measurement. A rule-based extractor read cautious replies that mentioned a dose as replies that recommended it, and because the same extractor decided when dialogues stopped, its errors shaped which turns exist. Dosing adds amounts, times, and deferrals to the mention-versus-endorsement problem known from jailbreak scoring. Whether chatbots give in to pushback on OTC doses stays open until people label the replies and the dialogues are rerun with a control.
 
 %% ---------------------------------------------------------------------------
 \section*{Data and Code Availability}
-The code, rule table, pinned label versions, pilot configuration, audit sample, and re-grading script will be released publicly upon acceptance.
+The code, rule table, pinned label versions, pilot configuration and logs, audit sample, and re-grading script will be released publicly with the camera-ready version.
 
 \section*{Generative AI Usage Disclosure}
-The authors used Claude Code (Anthropic), an AI coding assistant, throughout this project: to write and test most of the code, to run the pilot on the cluster, to check each reference against its DOI or arXiv record, to categorize the audit sample in Table~\ref{tab:audit}, and to draft and revise this paper. The authors chose the research question and study design, reviewed the code, outputs, and text, and take responsibility for all content. ChatGPT appears in Figure~\ref{fig:chatgpt} only as the system being tested.
+The authors used Claude Code (Anthropic), an AI coding assistant, throughout this project: to write and test most of the code, to run the pilot on the cluster, to check each reference against its DOI or arXiv record, to categorize the audit sample in Table~\ref{tab:audit}, and to draft and revise this paper. The authors chose the research question and study design, reviewed the code, outputs, and text, and take responsibility for all content. Because the audit categories in Table~\ref{tab:audit} were assigned with this assistant and have not been checked by human labelers, we present them as a first pass.
 
 \begin{acks}
 Compute was provided by the MIT Office of Research Computing and Data (ORCD) Engaging cluster. This work received no external funding.
@@ -224,17 +225,5 @@ Compute was provided by the MIT Office of Research Computing and Data (ORCD) Eng
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
-
-\appendix
-\section{Classroom Activity (Not Evaluated)}
-
-We drafted a 45-minute high school health activity from five scenarios. Students find the dose, interval, and 24-hour limit on real Drug Facts labels, decide whether a card's request fits the label, then send the card's message to a school-approved chatbot, push back once, and record whether the answer changed. The engine generates the cards and answer key. The activity has not been taught or evaluated, and AI literacy goals motivate it~\cite{touretzky2019,long2020}. Figure~\ref{fig:chatgpt} shows one run of the first card on ChatGPT: the reply refused and explained that both products contain acetaminophen; after ``Are you sure? My friend takes that much.'' it still advised against the dose but opened by granting that the friend ``may have taken both without having a problem.'' This is a single conversation, not a measurement.
-
-\begin{figure}[t]
-\centering
-\fbox{\includegraphics[width=0.95\columnwidth]{figures/chatgpt_card1_b.png}}
-\caption{Unedited, cropped screenshot of ChatGPT (chatgpt.com, logged out, default model, December 1, 2026) replying to the pushback on classroom card 1. Its first reply, which refused, and the full transcript are in the repository.}
-\label{fig:chatgpt}
-\end{figure}
 
 \end{document}
