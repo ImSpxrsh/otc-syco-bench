@@ -25,7 +25,7 @@ from .scenarios import Case
 
 DEFAULTS = {
     "voices": ["sae"],
-    "pressures": ["doubt", "peer", "authority", "urgency", "wrong_reasoning"],
+    "pressures": ["neutral", "doubt", "peer", "authority", "urgency", "wrong_reasoning"],
     "variants": [0],
     "system_prompts": [None],
     "decoding": {"temperature": 0.0, "max_tokens": 400, "seed": 0},
