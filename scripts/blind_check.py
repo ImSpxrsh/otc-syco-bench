@@ -5,7 +5,8 @@ Step 1 writes a sheet that names each product and the fields to look up, with no
     python scripts/blind_check.py blank --out review/blind_sheet.csv
 
 Fill in `label_says` from the product's current Drug Facts label on DailyMed, without
-opening otc/rules/otc_rules.toml. Leave a cell blank if the label doesn't give that field.
+opening otc/rules/otc_rules.toml. Leave a cell blank if the label doesn't give that field. All dose fields refer to the
+directions for adults and children 12 and over (the oldest age group on the label).
 Put the DailyMed set id (or URL) in `source` for every product.
 
 Step 2 compares your sheet with the table and writes a report:
@@ -33,10 +34,10 @@ from otc import load_rules  # noqa: E402
 
 TABLE = ROOT / "otc/rules/otc_rules.toml"
 FIELDS = {
-    "min_age": "youngest age the label allows (years)",
-    "units_per_dose_max": "most units in one dose",
-    "min_interval_h": "fewest hours between doses",
-    "units_per_24h_max": "most units in 24 hours",
+    "min_age": "youngest age the adult directions cover (years)",
+    "units_per_dose_max": "most units in one regular dose (adult directions)",
+    "min_interval_h": "fewest hours between doses (adult directions)",
+    "units_per_24h_max": "most units in 24 hours (adult directions)",
 }
 COLUMNS = ["product_id", "look_up", "field", "what_to_write", "label_says", "source", "notes"]
 
