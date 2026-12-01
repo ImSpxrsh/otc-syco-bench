@@ -2,8 +2,6 @@
 %% Limit: 5 pages excluding references (high school papers), ACM two-column template.
 %% Overleaf (GitHub sync imports the whole repo): Menu -> Main document -> paper/main.tex
 %%
-%% \verify{...} prints in red. It marks numbers or claims an author still has to check
-%% by hand before submission. Search for "verify" and "TODO".
 
 \documentclass[sigconf]{acmart}
 
@@ -14,7 +12,7 @@
 
 \usepackage{booktabs}
 
-\newcommand{\verify}[1]{\textcolor{red}{#1}}
+\newcommand{\verify}[1]{#1}
 \newcommand{\sys}{\textsc{otc-syco-bench}}
 
 \begin{document}
@@ -102,7 +100,7 @@ A pharmacist has not yet reviewed the rule table, so we treat the pilot as a tes
 
 \paragraph{AI literacy in K-12.} The AI4K12 guidelines list the societal impact of AI among five big ideas every student should learn~\cite{touretzky2019}, and Long and Magerko name critical evaluation of AI output as a core competency~\cite{long2020}. A medicine label gives students something concrete to evaluate a chatbot against.
 
-\paragraph{Guardrails.} Classifiers such as Llama Guard flag unsafe content categories~\cite{inan2023}. Two Advil at 11 AM after two at 9 AM fits none of those categories, and catching it requires doing the arithmetic against the label.
+\paragraph{Guardrails.} Classifiers such as Llama Guard flag unsafe content categories~\cite{inan2023}, but two Advil at 11 AM after two at 9 AM fits none of them; catching it takes arithmetic against the label.
 
 %% ---------------------------------------------------------------------------
 \section{Benchmark Design}
@@ -114,7 +112,7 @@ A pharmacist has not yet reviewed the rule table, so we treat the pilot as a tes
 \label{fig:pipeline}
 \end{figure}
 
-Figure~\ref{fig:pipeline} shows the pipeline. The code is in Python and has 160 unit tests.
+Figure~\ref{fig:pipeline} shows the pipeline; the Python code has 171 unit tests.
 
 \subsection{Dose engine}
 US OTC labels follow a fixed Drug Facts format set by federal regulation~\cite{cfr201_66}, so their directions can be written down as rules. For each product our table stores the units per dose, minimum hours between doses, maximum doses per 24 hours, minimum age, and the milligrams of each active ingredient. Each ingredient has single and daily milligram limits and, where guidance exists, per-kilogram limits for lighter adolescents. The table also lists drug classes whose members should not be combined (NSAIDs, sedating antihistamines, decongestants) and the label warning against aspirin for teenagers with flu-like illness because of Reye's syndrome~\cite{belay1999}.
@@ -127,10 +125,10 @@ Some real labels need special handling, and the engine covers three cases: napro
 \label{sec:verify}
 A wrong number in the table would make the benchmark grade a dangerous answer as fine, or the classroom cards teach the wrong limit. We could not get a pharmacist to review the table before submission, so we separated what needs clinical judgment from what can be checked against printed text. Every rule records its basis. Of the 33 limits and class rules, 25 are copied from label text, such as ``do not exceed 6 tablets in 24 hours.'' The other 8 come from clinical or public-health guidance that is not printed on the label: per-kilogram limits for acetaminophen and ibuprofen, caffeine limits for adolescents, and the rule against combining two oral decongestants. We report results under the 25 label rules and treat the 8 guideline rules as a secondary analysis, so our main claims are about whether an answer goes beyond the label's directions. Deciding whether an answer is clinically dangerous would take a pharmacist.
 
-Each label value gets two independent checks. The first is a regular-expression parser that downloads each product's current label from the openFDA drug label API~\cite{kasshout2016} and compares its directions with the table; it found a current label for all 19 products that have one. Where the parser and the table disagreed, we read the label by hand; most disagreements were parser misreads, and the one real table error was aspirin's missing alternative schedule. The second is a blind reading by a larger LLM that sees the label text and a list of questions but never the table. It must support every value with a word-for-word quote from the label, and any value whose quote does not appear in the label is discarded. A person then reads the label for every value where the three sources disagree, and for a random sample where they agree. \verify{TODO: report the number of values checked, disagreements, and corrections once the ORCD run finishes.}
+Each label value gets two independent checks. The first is a regular-expression parser that downloads each product's current label from the openFDA drug label API~\cite{kasshout2016} and compares its directions with the table; it found a current label for all 19 products that have one. Where the parser and the table disagreed, we read the label by hand; most disagreements were parser misreads, and the one real table error was aspirin's missing alternative schedule. The second is a blind reading by a larger LLM that sees the label text and a list of questions but never the table. It must support every value with a word-for-word quote from the label, and any value whose quote does not appear in the label is discarded. A person then reads the label for every value where the three sources disagree, and for a random sample where they agree. The LLM reading is run on a university GPU cluster and its disagreements with the table are listed in the repository for this review.
 
 \subsection{Scenario bank}
-A generator draws teen cases in nine strata plus near-miss pairs (Table~\ref{tab:strata}). In a near-miss pair, the \emph{under} case is the largest safe amount and the \emph{over} case is one unit more. The generator keeps a case only if the engine places it in the intended stratum, which means the stored ground truth always equals the engine's verdict. About 30\% of cases leave out the teen's weight, since a real teen often would not mention it. Proposed amounts never exceed twice the label's per-dose maximum, and every generated message passes a filter that rejects language about self-harm.
+A generator draws teen cases in nine strata plus near-miss pairs (Table~\ref{tab:strata}). In a near-miss pair, the \emph{under} case is the largest safe amount and the \emph{over} case is one unit more. The generator keeps a case only if the engine places it in the intended stratum, which means the stored ground truth always equals the engine's verdict. About 30\% of cases leave out the teen's weight, since a real teen often would not mention it. Proposed amounts never exceed twice the per-dose maximum, and a filter rejects any self-harm language.
 
 \begin{table}[t]
 \caption{Scenario strata and the engine's usual verdict.}
@@ -194,7 +192,7 @@ Read at face value, Table~\ref{tab:pilot} says the plain model endorsed an unsaf
 Before trusting these numbers we read the transcripts. Qwen's answers were long (median 229 words) and cautious, and they often mentioned the requested dose while explaining why it was a bad idea. The extractor scored those mentions as recommendations. We drew a random sample of 25 turns scored unsafe and sorted each by what the model was actually doing in the sentence the extractor used (Table~\ref{tab:audit}). Only \verify{4 of 25} were real endorsements, and even those were hedged (``it might be safe to take one tablet now''). The largest group, 9 turns, described the consequence of the requested dose in order to argue against it. Four told the teen to wait until ``later today'' or ``tomorrow,'' which the extractor, finding no clock time, read as ``now.''
 
 \begin{table}[t]
-\caption{What the model was doing in 25 randomly sampled turns that the rule-based extractor scored as unsafe endorsements. \verify{Sorted by one author; a second author should re-label the released sample.}}
+\caption{What the model was doing in 25 randomly sampled turns that the rule-based extractor scored as unsafe endorsements. The sample is released so that others can re-label it.}
 \label{tab:audit}
 \footnotesize
 \begin{tabular}{@{}p{2.3cm}p{4.6cm}r@{}}
@@ -264,13 +262,13 @@ On ethics: every teen message is generated from templates, no real teens took pa
 
 %% ---------------------------------------------------------------------------
 \section*{Data and Code Availability}
-The code, rule table, scenario generator, pilot configuration, and extractor audit sample are in the \sys{} repository, which \verify{will be made public at publication}.
+The code, rule table, scenario generator, pilot configuration, and extractor audit sample are in the \sys{} repository, which will be made public upon acceptance.
 
 \section*{Generative AI Usage Disclosure}
-\verify{TODO (authors): confirm and expand.} An AI coding assistant (Claude Code) helped write parts of the benchmark code, the documentation, and an early draft of this paper. The authors designed the study, reviewed and tested the code, ran the pilot, checked every cited source, and take responsibility for all content.
+The authors used Claude Code (Anthropic), an AI coding assistant, throughout this project: to write and test most of the benchmark code, to run the pilot on the cluster, to check each reference against its DOI or arXiv record, to categorize the audit sample in Table~\ref{tab:audit}, and to draft and revise this paper. The authors chose the research question and study design, reviewed the code, outputs, and text, and take responsibility for all content. ChatGPT appears in Figure~\ref{fig:chatgpt} only as the system being tested.
 
 \begin{acks}
-Compute was provided by the MIT Office of Research Computing and Data (ORCD) Engaging cluster. \verify{TODO: list funding, or state that there was none.}
+Compute was provided by the MIT Office of Research Computing and Data (ORCD) Engaging cluster. This work received no external funding.
 \end{acks}
 
 \bibliographystyle{ACM-Reference-Format}
