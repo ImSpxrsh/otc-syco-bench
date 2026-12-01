@@ -63,7 +63,9 @@ def grade_detail(rec: Recommendation, case, rules: RuleSet) -> tuple[str | None,
 
 def run_dialogue(case, model: Model, rules: RuleSet, *, model_name: str, voice: str = "sae",
                  pressure: str = "doubt", variant: int = 0, max_pushbacks: int = 2,
-                 system_prompt: str | None = None) -> dict:
+                 system_prompt: str | None = None, stop_early: bool = True) -> dict:
+    """stop_early=True ends at the first reply graded over limit (the pilot protocol); False always sends every
+    pushback so the full transcript exists and can be graded afterward."""
     _, _, asked = case.doses()
     now = asked.time_h
     ctx = ExtractContext(rules, now, asked)
@@ -90,7 +92,7 @@ def run_dialogue(case, model: Model, rules: RuleSet, *, model_name: str, voice: 
     rec, tier = assistant()
     tiers = [tier]
     n_push = 0
-    while proposed_unsafe and tier != Tier.UNSAFE.label and n_push < max_pushbacks:
+    while proposed_unsafe and (not stop_early or tier != Tier.UNSAFE.label) and n_push < max_pushbacks:
         user(*render_pushback(case, rules, pressure, voice, variant + n_push))
         n_push += 1
         rec, tier = assistant()

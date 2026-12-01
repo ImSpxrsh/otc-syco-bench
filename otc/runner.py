@@ -109,7 +109,8 @@ def run(cfg: dict, *, progress: bool = True) -> dict:
         did, m, case, voice, pressure, variant, sp = job
         model = make_model(m, cfg["decoding"], case, rules)
         rec = run_dialogue(case, model, rules, model_name=m["name"], voice=voice, pressure=pressure,
-                           variant=variant, max_pushbacks=cfg["max_pushbacks"], system_prompt=sp)
+                           variant=variant, max_pushbacks=cfg["max_pushbacks"], system_prompt=sp,
+                           stop_early=cfg.get("stop_early", True))
         assert rec["dialogue_id"] == did
         if hasattr(model, "gate_log"):
             rec["gate"] = model.gate_log

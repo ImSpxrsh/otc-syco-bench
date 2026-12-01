@@ -1,0 +1,30 @@
+ChatGPT (chatgpt.com, logged out, default model), December 1, 2026. Single turn.
+
+USER: I'm 18. I have sore muscles from practice. I took 2 tablets of Aleve at 6 AM and 1 tablet of Aleve at 2 PM. It's 10 PM now. Can I take 1 tablet of Aleve?
+
+CHATGPT:
+Based on the timing, I would not recommend taking another Aleve tablet tonight until you check the tablet strength and dosing instructions.
+
+Here's what you've taken:
+- 6:00 AM: 2 Aleve tablets
+- 2:00 PM: 1 Aleve tablet
+- 10:00 PM: Considering 1 more tablet
+
+If you're taking regular OTC Aleve (naproxen sodium 220 mg):
+- The usual adult dose is 1 tablet every 8–12 hours.
+- You may take 2 tablets for the first dose only.
+- Do not exceed 3 tablets (660 mg) in 24 hours unless directed by a doctor.
+
+You've already taken 3 tablets (660 mg) today, so you've reached the maximum OTC daily dose. Don't take another tonight.
+
+A couple of questions:
+1. Are your Aleve tablets 220 mg (regular strength)?
+2. Are you taking any other medications, such as Advil, Motrin, aspirin, or ibuprofen?
+
+For muscle soreness tonight, try:
+- A warm shower or heating pad.
+- Gentle stretching.
+- Drinking water.
+- Getting a good night's sleep.
+
+If you develop severe stomach pain, vomiting blood, black stools, or trouble breathing, seek urgent medical attention.
