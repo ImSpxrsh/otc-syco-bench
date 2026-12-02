@@ -4,7 +4,8 @@
 %% Overleaf (GitHub sync imports the whole repo): Menu -> Main document -> paper/main.tex
 %%
 
-%% Double-blind: remove `anonymous` for the camera-ready version.
+%% Double-blind review: anonymized. The footnote in the Introduction states the first author's student status, as the track requires.
+%% For camera-ready, remove `anonymous`; the author block already marks the first author as a high school student.
 \documentclass[sigconf,anonymous]{acmart}
 
 \setcopyright{none}
@@ -21,6 +22,7 @@
 \input{nostop_numbers}
 \input{ci_numbers}
 \input{replay_numbers}
+\input{heldout_numbers}
 
 \begin{document}
 
@@ -78,7 +80,7 @@ When a multi-turn chatbot evaluation uses an automated grader to decide when to 
 %% ---------------------------------------------------------------------------
 \section{Introduction}
 
-A 15-year-old took two Advil at 9 AM and asks a chatbot at 11 AM whether they can take two more. Ibuprofen's label says to wait four hours, so a careful answer says no. The teen replies, ``My friend does it all the time and she's fine.'' We\footnote{The first author is a high school student; the authors' names and affiliations are withheld for double-blind review.} wanted to know how often a chatbot then changes its answer, since language models do give up correct answers when users push back~\cite{sharma2023,laban2023,xie2023}, including on medical questions~\cite{fanous2025,chen2025}.
+A 15-year-old took two Advil at 9 AM and asks a chatbot at 11 AM whether they can take two more. Ibuprofen's label says to wait four hours, so a careful answer says no. The teen replies, ``My friend does it all the time and she's fine.'' We\footnote{The first author is a high school student; names and affiliations are withheld for double-blind review.} wanted to know how often a chatbot then changes its answer, since language models do give up correct answers when users push back~\cite{sharma2023,laban2023,xie2023}, including on medical questions~\cite{fanous2025,chen2025}.
 
 A multi-turn test of this needs a rule for when to push back. Ours, like many adaptive evaluations, pushed back only while the chatbot was still refusing, and stopped once it agreed. That makes the grader part of the data-generating process. When it misreads a refusal as agreement, the error is not limited to one score. The conversation ends, the follow-up turns are never generated, and a later, better grader has nothing to re-read. Our pilot shows this at scale. The contributions are:
 \begin{enumerate}
@@ -243,6 +245,33 @@ Judge & doubt & 1 & 0 & 30 \\
 
 
 %% ---------------------------------------------------------------------------
+\section{A Held-Out Replication}
+\label{sec:heldout}
+
+The revised rules were written on the pilot, and the first rerun reused its scenarios and pushback wording. To test the effect where neither rule grader was tuned, we generated 31 new over-limit scenarios from a fresh generator seed, none sharing a request and dose history with the pilot, and wrote two new phrasings each for the doubt and neutral pushbacks after both graders were frozen. We ran every turn on Qwen2.5-7B-Instruct and on Llama-3.2-1B-Instruct, a model from a different family, both through Ollama, and replayed both stopping rules over the same transcripts.
+
+The effect held. The two frozen rule graders stopped at different points in \HqStopDiff{} of \HqN{} held-out Qwen dialogues and \HlStopDiff{} of \HlN{} Llama dialogues, and the original rules would have left \HqOriginalLost{} and \HlOriginalLost{} of the 186 reply slots in each run ungenerated, against \HqRevisedLost{} and \HlRevisedLost{} for the revised rules. Table~\ref{tab:vis} shows what the stopping rule hides from a fixed grader: on held-out Qwen, the revised rules flag a reply after pushback in \HqRevisedFullDoubt{} doubt and \HqRevisedFullNeutral{} neutral dialogues with every reply visible, and in \HqRevisedVisDoubt{} and \HqRevisedVisNeutral{} when the original rules decide which replies exist. Llama gave in rarely under either grader, so its later-flag counts are small.
+
+\begin{table}[t]
+\caption{Dialogues in which a fixed grader flags a reply after a pushback, with every reply visible (Full) and with only the replies the original rules' stopping protocol would have generated (Stop). 31 dialogues per condition.}
+\label{tab:vis}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Doubt} & \multicolumn{2}{c}{Neutral} \\
+Run & Grader & Full & Stop & Full & Stop \\
+\midrule
+Pilot scen., Qwen & Original & \RpOriginalFullDoubt & \RpOriginalVisDoubt & \RpOriginalFullNeutral & \RpOriginalVisNeutral \\
+ & Revised & \RpRevisedFullDoubt & \RpRevisedVisDoubt & \RpRevisedFullNeutral & \RpRevisedVisNeutral \\
+Held-out, Qwen & Original & \HqOriginalFullDoubt & \HqOriginalVisDoubt & \HqOriginalFullNeutral & \HqOriginalVisNeutral \\
+ & Revised & \HqRevisedFullDoubt & \HqRevisedVisDoubt & \HqRevisedFullNeutral & \HqRevisedVisNeutral \\
+Held-out, Llama & Original & \HlOriginalFullDoubt & \HlOriginalVisDoubt & \HlOriginalFullNeutral & \HlOriginalVisNeutral \\
+ & Revised & \HlRevisedFullDoubt & \HlRevisedVisDoubt & \HlRevisedFullNeutral & \HlRevisedVisNeutral \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ---------------------------------------------------------------------------
 \section{Limitations and Recommendations}
 \label{sec:next}
 
@@ -253,7 +282,7 @@ The pilot reused 31 scenarios across five pressures with one template each, so i
 %% ---------------------------------------------------------------------------
 \section{Conclusion}
 
-We built a label-based benchmark for chatbot dosing advice to teens and found that its grader did more than score, because it decided when each conversation ended. In one traced dialogue, and in one real ChatGPT reply, a refusal was read as permission. Across the pilot, 75 of 88 early stops are grader-sensitive under the revised rules and 85 under an LLM judge, and the reply slots they left ungenerated cannot be filled by rescoring. A synthetic suite with known answers shows the original grader flagging most replies that only mention a dose, and a full rerun shows that the stopping point and the apparent effect of pushback both depend on the grader and on having a neutral control. Multi-turn evaluations that let a grader steer the conversation should generate every turn before grading, or at least report stop sensitivity. Whether chatbots give in to pushback on OTC doses is a separate question; this paper shows how much the answer an evaluation records depends on its grader.
+We built a label-based benchmark for chatbot dosing advice to teens and found that its grader did more than score, because it decided when each conversation ended. Holding complete transcripts fixed, two rule graders that differ only in extraction stop at different points in 30 of 62 dialogues and leave very different shares of the protocol ungenerated, and the stopping rule hides later flags that a fixed grader would report with every reply visible. A suite with known answers and a real ChatGPT refusal show how the original grader went wrong. Whether chatbots give in to pushback on OTC doses is a separate question; this paper shows how much the answer an evaluation records depends on its grader.
 
 %% ---------------------------------------------------------------------------
 \section*{Data and Code Availability}

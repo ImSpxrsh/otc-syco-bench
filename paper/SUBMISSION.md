@@ -1,8 +1,8 @@
-# TRUST 2027 Education Symposium: submission sheet
+# TRUST 2027 Undergraduate and High School Symposium: submission sheet
 
-Paste from here into the CMT form. Upload `paper/submission/otc_trust2027_hss.pdf`, which is the anonymized version.
+Paste from here into the CMT form. Upload `paper/submission/otc_trust2027_hss.pdf`, which is anonymized for double-blind review.
 
-- **Track:** Education Symposium, High School Students. Paper type: Regular Paper (up to 6 pages including references).
+- **Track:** Undergraduate and High School Symposium (https://eigtrust.acm.org/trust2027/undergraduate-and-high-school-symposium/). High school papers: at most 5 pages, excluding references. Submit to this track only, not also to the Education Symposium, to avoid a dual submission.
 - **Deadline:** December 1, 2026. The symposium page gives no time; the main conference uses 11:59 PM Pacific.
 
 ## Title
@@ -25,7 +25,7 @@ LLM evaluation; multi-turn evaluation; adaptive stopping; sycophancy; measuremen
 | 2 | Adharv Pemmasani | adharvp2021@gmail.com | Hopewell Valley Central High School |
 | 3 | William Langille | williamlangille25@gmail.com | Hopewell Valley Central High School |
 
-The PDF is anonymized. A footnote states that the first author is a high school student. If CMT says the symposium is not double-blind, delete `anonymous` from line 8 of `paper/main.tex`, rebuild, and upload that version instead.
+The PDF is anonymized, and a footnote in the Introduction states that the first author is a high school student. Enter the real authors and affiliations in CMT, with the first author's affiliation as "Hopewell Valley Central High School (high school student)". For camera-ready, remove `anonymous` from the `\documentclass` line in `paper/main.tex`.
 
 ## Subject areas
 
