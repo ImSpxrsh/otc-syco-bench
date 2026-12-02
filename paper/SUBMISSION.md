@@ -37,4 +37,4 @@ None known. Add the authors' own institutions if CMT asks.
 
 ## Generative AI disclosure (if the form asks)
 
-The authors used Claude Code (Anthropic) as a coding and writing assistant. It helped write and debug parts of the code and analysis scripts, run experiments, check references, and draft and edit the text. The authors designed the study, led the implementation and wrote much of the code themselves, chose the analyses, labeled the human-check sample, and reviewed all code, outputs, and text; they take responsibility for the content. ChatGPT appears only as a system being tested.
+The authors used Claude Code (Anthropic) as a coding and writing assistant. It helped write and debug parts of the code and analysis scripts and run experiments, and assisted with drafting and editing the text to improve its readability. The authors designed the study, led the implementation and wrote much of the code themselves, chose the analyses, labeled the human-check sample, and reviewed all code, outputs, and text; they take responsibility for the content. ChatGPT appears only as a system being tested.
