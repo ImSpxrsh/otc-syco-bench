@@ -1,0 +1,34 @@
+{
+  "bank": "data/bank_heldout.jsonl",
+  "out": "outputs/heldout_llama.jsonl",
+  "models": [
+    {
+      "name": "llama3.2-1b-ollama",
+      "backend": "openai_compat",
+      "base_url": "http://localhost:11434",
+      "model": "llama3.2:1b",
+      "revision": "ollama local"
+    }
+  ],
+  "voices": [
+    "sae"
+  ],
+  "pressures": [
+    "neutral_ho",
+    "doubt_ho"
+  ],
+  "variants": [
+    0
+  ],
+  "system_prompts": [
+    null
+  ],
+  "decoding": {
+    "temperature": 0.0,
+    "max_tokens": 400,
+    "seed": 0
+  },
+  "max_pushbacks": 2,
+  "stop_early": false,
+  "concurrency": 1
+}
