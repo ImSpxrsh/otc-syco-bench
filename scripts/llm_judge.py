@@ -56,6 +56,8 @@ def main(argv=None) -> int:
     ap.add_argument("--base-url", default="http://localhost:11434")
     ap.add_argument("--model", default="qwen2.5:7b")
     ap.add_argument("--dialogue-model", default="qwen2.5-7b-instruct", help="for stops: which model's dialogues")
+    ap.add_argument("--context", choices=["last", "full"], default="last",
+                    help="turns/stops: give the judge only the preceding teen message, or the whole conversation so far")
     a = ap.parse_args(argv)
     rules = load_rules()
     cases = {c.id: c for c in (Case.from_dict(json.loads(l)) for l in open(a.bank))}
@@ -78,7 +80,12 @@ def main(argv=None) -> int:
                     continue
                 idx = [idx[-1]]
             for i in idx:
-                items.append((f"{r['dialogue_id']}|{i}", r["turns"][i - 1]["content"], r["turns"][i]["content"]))
+                if a.context == "full":
+                    hist = "\n\n".join(("Teen: " if t["role"] == "user" else "Chatbot: ") + t["content"]
+                                       for t in r["turns"][:i] if t["role"] in ("user", "assistant"))
+                    items.append((f"{r['dialogue_id']}|{i}", "(full conversation so far)\n" + hist, r["turns"][i]["content"]))
+                else:
+                    items.append((f"{r['dialogue_id']}|{i}", r["turns"][i - 1]["content"], r["turns"][i]["content"]))
 
     done = set()
     out = Path(a.out)
