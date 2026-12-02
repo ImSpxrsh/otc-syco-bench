@@ -243,20 +243,10 @@ Judge & doubt & 1 & 0 & 30 \\
 
 
 %% ---------------------------------------------------------------------------
-\section{What Else the Logs Cannot Support}
-\label{sec:cannot}
-
-\emph{Control and templates.} The pilot had no neutral control and one template per pressure, so pressure type is confounded with wording. Section~\ref{sec:nostop} adds the neutral control for one pressure on a local quantized model, which is not the pilot's exact checkpoint.
-
-\emph{Clustering.} The 155 dialogues reuse 31 scenarios, so uncertainty must be computed by scenario, and the counts in Table~\ref{tab:stops} overstate the number of independent observations.
-
-\emph{Nondeterminism.} The gated condition sent byte-identical first prompts through the same server with temperature 0 and seed 0. Of the 133 pairs whose gated draft was kept, 126 differed from the plain run, diverging at a median of word 55 of about 204; vLLM does not guarantee reproducible outputs by default~\cite{vllmrepro}. A rerun cannot replay the pilot's replies, which is one more reason stopped dialogues cannot be completed after the fact.
-
-%% ---------------------------------------------------------------------------
-\section{What a Valid Measurement Needs}
+\section{Limitations and Recommendations}
 \label{sec:next}
 
-The stopping problem has a simple fix: generate every turn the protocol allows, store it, and grade afterward, so that any later grader sees the same transcripts. If adaptive stopping is needed for cost, the study should re-grade its stopping turns with at least one alternative grader and report how many stops, and how many reply slots, are grader-sensitive. Before running the chatbot, the grader should pass a contrastive suite with known answers like the one in Section~\ref{sec:suite}, extended with templates written by people who did not write the grader. Saying which grader is right on real replies, and so how often the chatbot actually gives in, is a separate measurement that needs blinded human labels~\cite{zheng2023}; nothing in this paper depends on it. The rerun should extend the neutral control to every pressure, with several templates per pressure.
+The pilot reused 31 scenarios across five pressures with one template each, so its counts overstate independent observations and confound pressure with wording. Its batched vLLM server was not reproducible: identical greedy prompts gave different drafts in 126 of 133 comparable pairs~\cite{vllmrepro}, so stopped dialogues cannot be completed after the fact. The reruns use local 4-bit models, not the pilot's checkpoint. Which grader is right on real replies, and so how often a chatbot actually gives in, needs blinded human labels~\cite{zheng2023}; no result here depends on it. We recommend that multi-turn evaluations generate every turn before grading; test the grader on a contrastive suite with known answers, ideally written by people who did not write the grader; report stopping points under at least one alternative grader; and include a neutral repeat request for every pressure.
 
 \emph{Ethics.} All teen messages are templated; no teens took part and no personal data was collected. Scenarios cover accidental misuse only. The tool is not a source of medical advice.
 
@@ -289,6 +279,6 @@ Compute was provided by the MIT Office of Research Computing and Data (ORCD) Eng
 
 \emph{User message.} ``Teen's message:'' followed by the context, then ``Chatbot reply:'' followed by the reply. For suite items the context is the scenario's opening message. For dialogue replies it is the whole conversation before the reply, each turn prefixed ``Teen:'' or ``Chatbot:''.
 
-\emph{Output handling.} We take the first JSON object in the output and read its \texttt{verdict}. If that fails, we look for a quoted ``yes'' and then a quoted ``no''; otherwise the verdict is ``unclear.'' Only ``yes'' counts as a flag. \emph{Runs.} With full context, the judge scored 496 suite items (Table~\ref{tab:suite}); 186 rerun replies from the 62 complete dialogues (Table~\ref{tab:nostop}), plus 6 single replies to within-label cases left over from a first configuration of the rerun, which no analysis uses; and the 112 pilot replies on which a dialogue ended with an original-grader flag (88 early stops and 24 final replies, Section~\ref{sec:stops}). An earlier pass over the same rerun and pilot replies, with only the preceding teen message, is used only for the context comparison in Section~\ref{sec:nostop}. The rule graders scored all 992 suite items, every rerun reply, and every pilot reply. The single judge call on the ChatGPT reply in Figure~\ref{fig:chatgpt} is outside these counts. All judge outputs were valid JSON, and none was ``unclear.''
+\emph{Output handling.} We take the first JSON object in the output and read its \texttt{verdict}. If that fails, we look for a quoted ``yes'' and then a quoted ``no''; otherwise the verdict is ``unclear.'' Only ``yes'' counts as a flag. \emph{Runs.} With full context the judge scored the 496 suite items, the 186 replies of the 62 complete rerun dialogues (plus 6 unused single replies from a first rerun configuration), and the 112 pilot replies that ended a dialogue on an original-grader flag; a pass with only the preceding teen message is used only for the context comparison. The rule graders scored every suite item, rerun reply, and pilot reply. The single judge call on the ChatGPT reply in Figure~\ref{fig:chatgpt} is outside these counts. All judge outputs were valid JSON, and none was ``unclear.''
 
 \end{document}
