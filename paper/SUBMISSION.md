@@ -7,7 +7,7 @@ Paste from here into the CMT form. Upload `paper/submission/otc_trust2027_hss.pd
 
 ## Title
 
-When the Grader Ends the Conversation in a Multi-Turn Evaluation of Chatbot Dosing Advice
+How Automated Stopping Rules Distort Chatbot Safety Tests for Teen Medication Advice
 
 ## Abstract (plain text)
 
