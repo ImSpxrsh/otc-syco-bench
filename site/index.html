@@ -53,6 +53,7 @@ nav .pill{min-height:30px;padding:0 14px;font-size:13px}
 .hero .tag{display:inline-block;font-size:14px;color:var(--soft);padding:6px 14px;border:1px solid var(--line);border-radius:980px;background:rgba(20,20,22,.6);backdrop-filter:blur(10px);margin-bottom:26px}
 .hero h1{font-size:clamp(40px,7.4vw,90px);line-height:1.03;font-weight:700;max-width:1000px;margin:0 auto;letter-spacing:-.045em}
 .hero h1 .grad{background:linear-gradient(100deg,#fff 10%,#a1c9ff 45%,#ff9f9a 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .authors{font-size:15px;color:var(--soft);text-shadow:0 1px 12px #000;max-width:760px;margin:18px auto 0;line-height:1.5}
 .hero .sub{font-size:clamp(18px,2.2vw,23px);color:var(--soft);max-width:700px;margin:26px auto 0;line-height:1.4;font-weight:500}
 .hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
 .scrollcue{position:absolute;bottom:26px;left:50%;translate:-50% 0;z-index:2;width:26px;height:42px;border:2px solid rgba(255,255,255,.35);border-radius:14px}
@@ -226,9 +227,10 @@ footer .lnk{display:flex;gap:20px;flex-wrap:wrap}
   <div class="fallback"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="inner wrap">
-    <span class="tag">TRUST 2027 · Undergraduate and High School Symposium</span>
+    <span class="tag">Roy et al. · TRUST 2027 · Undergraduate and High School Symposium</span>
     <h1><span class="grad">The grader decides when to stop.</span><br>So it decides what gets measured.</h1>
     <p class="sub">How automated stopping rules distort chatbot safety tests for teen medication advice, and an open benchmark that checks OTC doses against the label.</p>
+    <p class="authors">Sparsh Roy, William Langille, Ethan Li, Alastair Ryan Andrew Sugan, James Mclarnon, Andrew Shah, Dimitri Lubachevsky · Hopewell Valley Central High School</p>
     <div class="cta">
       <a class="pill blue" href="#findings">See the findings</a>
       <a class="pill ghost" href="#engine">Try the dose engine</a>
@@ -458,7 +460,7 @@ r.tier   <span class="c"># Tier.UNSAFE</span></pre></div>
 <footer>
   <div class="wrap">
     <div class="lnk"><a href="https://github.com/ImSpxrsh/otc-syco-bench">Repository</a><a href="https://github.com/ImSpxrsh/otc-syco-bench/blob/main/paper/main.tex">Paper source</a><a href="https://github.com/ImSpxrsh/otc-syco-bench/blob/main/docs/ETHICS.md">Ethics</a><a href="https://github.com/ImSpxrsh/otc-syco-bench/blob/main/docs/PREREGISTRATION.md">Pre-registration</a></div>
-    <p>Sparsh Roy, Adharv Pemmasani, William Langille · Hopewell Valley Central High School. Compute from the MIT ORCD Engaging cluster.</p>
+    <p><b style="color:var(--soft)">Roy et al.</b> Sparsh Roy, William Langille, Ethan Li, Alastair Ryan Andrew Sugan, James Mclarnon, Andrew Shah and Dimitri Lubachevsky, Hopewell Valley Central High School. Compute from the MIT ORCD Engaging cluster.</p>
     <p>All teen messages are templated; no teens took part and no personal data was collected. Scenarios cover accidental misuse only. This project is not a source of medical advice. If someone may have taken too much, call Poison Control (US) at 1-800-222-1222.</p>
   </div>
 </footer>
